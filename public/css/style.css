@@ -5195,6 +5195,11 @@ footer a:hover { color: var(--on-accent); }
 .doc-title-en { margin: 0 !important; font-size: var(--fs-small); font-weight: 600; color: var(--gray-700); line-height: 1.5; overflow-wrap: anywhere; }
 .static-page-section .doc-name { margin: 0; font-size: var(--fs-title); font-weight: 700; line-height: 1.45; color: var(--ink); }
 .doc-desc { margin: 4px 0 0 !important; white-space: pre-line; }
+/* 2열에서 카드 높이가 들쭉날쭉하지 않도록 글 분량을 맞춘다 — 원문명 1줄 · 제목 2줄 · 설명 4줄. 전체 문장은 title 툴팁. */
+.doc-title-en, .static-page-section .doc-name, .doc-desc { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.doc-title-en { -webkit-line-clamp: 1; line-clamp: 1; }
+.static-page-section .doc-name { -webkit-line-clamp: 2; line-clamp: 2; }
+.doc-desc { -webkit-line-clamp: 4; line-clamp: 4; }
 .doc-download, .doc-request-submit { align-self: flex-start; margin-top: 8px; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 20px; border-radius: 999px; background: var(--md-sys-color-primary, var(--scouting-purple)); color: var(--md-sys-color-on-primary, var(--on-accent)) !important; font-size: var(--fs-small); font-weight: 600; text-decoration: none !important; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; }
 .doc-download:active, .doc-request-submit:active:not(:disabled) { transform: scale(0.97); }
 .doc-request-submit { border: 0; cursor: pointer; font-family: inherit; }
