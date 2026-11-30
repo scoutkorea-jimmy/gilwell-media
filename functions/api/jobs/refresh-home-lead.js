@@ -5,13 +5,14 @@
  * settings.home_lead_mode 가 'auto' 일 때만 글을 다시 고르고, 'manual' 이면
  * 아무것도 하지 않는다 (운영자가 직접 지정한 글을 덮어쓰지 않기 위함).
  *
- * 권한: 인증 없음 — cleanup-drafts / publish-due 와 같은 정책.
+ * 권한: cleanup-drafts / publish-due 와 같은 JOB_SECRET 헤더 검사(_shared/job-auth.js).
  * 자동 모드의 공개글만 갱신하며 수동 지정은 보존한다.
  * 공동 1위가 있으면 호출할 때마다 선정 결과가 달라질 수 있다.
  */
 
 import { refreshAutoHomeLead } from '../../_shared/home-lead-auto.js';
 import { purgeContentCache } from '../../_shared/cache-purge.js';
+import { rejectUnauthorizedJob } from '../../_shared/job-auth.js';
 
 export async function onRequestGet(ctx) {
   return handleRefresh(ctx);
@@ -22,6 +23,8 @@ export async function onRequestPost(ctx) {
 }
 
 async function handleRefresh({ env, request }) {
+  const denied = rejectUnauthorizedJob(request, env);
+  if (denied) return denied;
   try {
     const origin = new URL(request.url).origin;
     const result = await refreshAutoHomeLead(env);
@@ -37,7 +40,7 @@ async function handleRefresh({ env, request }) {
     return json({ success: true, ...result });
   } catch (err) {
     console.error('GET /api/jobs/refresh-home-lead error:', err);
-    return json({ success: false, error: String((err && err.message) || err) }, 500);
+    return json({ success: false, error: '메인 스토리 갱신 작업에 실패했습니다.' }, 500);
   }
 }
 

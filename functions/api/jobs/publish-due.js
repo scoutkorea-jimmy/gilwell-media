@@ -1,5 +1,6 @@
 import { queryRust } from '../../_shared/rust-server.js';
 import { ensureDuePostsPublished } from '../../_shared/publish-due-posts.js';
+import { rejectUnauthorizedJob } from '../../_shared/job-auth.js';
 
 export async function onRequestGet({ env, request }) {
   return handlePublishDue(env, request);
@@ -10,6 +11,8 @@ export async function onRequestPost({ env, request }) {
 }
 
 async function handlePublishDue(env, request) {
+  const denied = rejectUnauthorizedJob(request, env);
+  if (denied) return denied;
   try {
     const origin = new URL(request.url).origin;
     const result = await ensureDuePostsPublished(env, origin);

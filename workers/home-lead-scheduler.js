@@ -29,7 +29,7 @@ async function runJob(env) {
   if (!origin) throw new Error('home-lead scheduler: SITE_ORIGIN env var is required');
   const baseUrl = String(origin).replace(/\/+$/, '');
   const response = await fetch(`${baseUrl}/api/jobs/refresh-home-lead`, {
-    headers: { 'User-Agent': 'bpmedia-home-lead/1.0' },
+    headers: { 'User-Agent': 'bpmedia-home-lead/1.0', ...(env.JOB_SECRET ? { 'X-Job-Secret': env.JOB_SECRET } : {}) },
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error((data && data.error) || `refresh-home-lead failed (${response.status})`);

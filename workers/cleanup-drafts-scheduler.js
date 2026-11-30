@@ -17,7 +17,7 @@ async function runJob(env) {
   if (!origin) throw new Error('cleanup-drafts scheduler: SITE_ORIGIN env var is required');
   const baseUrl = String(origin).replace(/\/+$/, '');
   const response = await fetch(`${baseUrl}/api/jobs/cleanup-drafts`, {
-    headers: { 'User-Agent': 'bpmedia-cleanup-drafts/1.0' },
+    headers: { 'User-Agent': 'bpmedia-cleanup-drafts/1.0', ...(env.JOB_SECRET ? { 'X-Job-Secret': env.JOB_SECRET } : {}) },
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error((data && data.error) || `cleanup-drafts failed (${response.status})`);

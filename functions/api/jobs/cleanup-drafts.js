@@ -1,4 +1,5 @@
 import { queryRust } from '../../_shared/rust-server.js';
+import { rejectUnauthorizedJob } from '../../_shared/job-auth.js';
 
 /**
  * Gilwell Media · /api/jobs/cleanup-drafts
@@ -8,18 +9,17 @@ import { queryRust } from '../../_shared/rust-server.js';
  * 콘솔을 며칠간 열지 않으면 row가 누적된다. publish-due cron worker(5분 간격)가
  * 같이 호출해서 daily-equivalent로 강제 청소한다.
  *
- * 권한: 인증 없음 — publish-due 같이 idempotent + side-effect 좁음.
- * 외부 노출돼도 14일 초과 row 삭제만 가능해 악용 여지 적음.
+ * 권한: JOB_SECRET 이 설정되면 X-Job-Secret 헤더가 일치해야 한다(_shared/job-auth.js).
  */
 
 const TTL_DAYS = 14;
 
-export async function onRequestGet({ env }) {
-  return handleCleanup(env);
+export async function onRequestGet({ env, request }) {
+  return rejectUnauthorizedJob(request, env) || handleCleanup(env);
 }
 
-export async function onRequestPost({ env }) {
-  return handleCleanup(env);
+export async function onRequestPost({ env, request }) {
+  return rejectUnauthorizedJob(request, env) || handleCleanup(env);
 }
 
 async function handleCleanup(env) {

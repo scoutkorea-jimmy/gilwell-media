@@ -246,7 +246,6 @@ CDN URL / 버전은 함부로 바꾸지 않습니다. SRI 리스크는 CLAUDE.md
 | `contacts.js` | 프로젝트 팀 연락처 |
 | `search.js` | 통합 검색 |
 | `upload.js` | 파일 업로드 |
-| `milestones.js`, `resources.js` | 부가 기능 |
 | `versions.js` | `dp_versions` 조회 |
 
 공통 응답 규약: JSON + `Cache-Control: no-store` + 에러 시 `{ error: "..." }`.

@@ -33,7 +33,7 @@ async function runJob(env, path, label) {
   }
   const baseUrl = String(origin).replace(/\/+$/, '');
   const response = await fetch(`${baseUrl}${path}`, {
-    headers: { 'User-Agent': 'bpmedia-scheduler/1.1' },
+    headers: { 'User-Agent': 'bpmedia-scheduler/1.1', ...(env.JOB_SECRET ? { 'X-Job-Secret': env.JOB_SECRET } : {}) },
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {

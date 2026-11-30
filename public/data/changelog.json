@@ -1,6 +1,20 @@
 {
   "items": [
   {
+    "version": "00.200.13",
+    "date": "2026-11-30",
+    "released_at": "2026-11-30 13:22:24 KST",
+    "summary": "사이트 내부 보안을 보강했습니다. 화면과 사용 방법은 바뀌지 않습니다.",
+    "for_users": [
+      "보이는 화면과 기능에는 변화가 없습니다."
+    ],
+    "for_developers": [
+      "Dreampath 영향: 화면에서 쓰지 않고 권한 검사가 없던 /api/dreampath/milestones·resources API를 삭제했습니다. DB 테이블은 유지합니다.",
+      "/api/jobs/publish-due·cleanup-drafts·refresh-home-lead 에 JOB_SECRET 공유 비밀 검사(X-Job-Secret 헤더, _shared/job-auth.js)를 추가하고 크론 워커 3개가 헤더를 보내도록 했습니다. JOB_SECRET 미설정 시 기존처럼 열려 있습니다.",
+      "refresh-home-lead 오류 응답이 내부 오류 메시지 대신 고정 문구를 돌려줍니다. 사이트 버전 00.200.12 → 00.200.13."
+    ]
+  },
+  {
     "version": "00.200.12",
     "date": "2026-11-25",
     "released_at": "2026-11-25 22:45:45 KST",
