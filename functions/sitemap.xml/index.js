@@ -29,6 +29,7 @@ async function buildSitemapResponse({ request, env }, headOnly) {
     { path: '/glossary-raw', priority: '0.8', category: 'glossary' },
     // nav 1차 메뉴인데 사이트맵에서 빠져 있었다 (2026-08-26 점검).
     { path: '/memorabilia', priority: '0.8', category: null },
+    { path: '/documents', priority: '0.7', category: null },
     { path: '/contributors', priority: '0.5', category: null },
     { path: '/editorial-policy', priority: '0.5', category: null },
     { path: '/about', priority: '0.5', category: null },

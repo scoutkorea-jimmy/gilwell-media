@@ -6,9 +6,9 @@
   'use strict';
 
   const GW = window.GW = {};
-  GW.APP_VERSION = '00.200.13';
-  GW.ADMIN_VERSION = '03.165.00';
-  GW.ASSET_VERSION = '20261130042225';
+  GW.APP_VERSION = '00.201.00';
+  GW.ADMIN_VERSION = '03.166.00';
+  GW.ASSET_VERSION = '20261130125329';
   GW.PALETTE = {
     scoutingPurple: '#622599',
     canvasWhite: '#FFFFFF',
@@ -41,7 +41,7 @@
     people:{ label: 'Scout People', tagClass: 'tag-people', color: GW.PALETTE.scoutingPurple },
     glossary:{ label: 'Glossary', tagClass: 'tag-glossary', color: GW.PALETTE.midnightPurple },
   };
-  GW.SITE_META_PAGE_KEYS = ['home', 'latest', 'jamboree16', 'korea', 'apr', 'wosm', 'wosm_members', 'people', 'glossary', 'contributors', 'search', 'ai_guide'];
+  GW.SITE_META_PAGE_KEYS = ['home', 'latest', 'jamboree16', 'korea', 'apr', 'wosm', 'wosm_members', 'people', 'glossary', 'documents', 'contributors', 'search', 'ai_guide'];
   GW.SITE_META_PAGE_LABELS = {
     home: '홈',
     latest: '최신 뉴스',
@@ -52,6 +52,7 @@
     wosm_members: '세계연맹 회원국',
     people: '스카우트 인물',
     glossary: '용어집',
+    documents: '공식 문서',
     contributors: '기고자',
     search: '검색',
     ai_guide: 'AI 가이드',
@@ -66,7 +67,8 @@
     { key: 'nav.wosm', label: 'WOSM' },
     { key: 'nav.wosm_members', label: '세계연맹 회원국 현황' },
     { key: 'nav.people', label: '스카우트 인물' },
-    { key: 'nav.glossary', label: '용어집' }
+    { key: 'nav.glossary', label: '용어집' },
+    { key: 'nav.documents', label: '공식 문서' }
   ];
   GW.BOARD_COPY_PAGES = [
     { key: 'latest', label: '최신 소식', note: '/latest' },

@@ -56,6 +56,7 @@ SITE_STYLE_FILES=(
   public/help.html
   public/search.html
   public/memorabilia.html
+  public/documents.html
   public/privacy.html
   public/editorial-policy.html
   public/404.html
@@ -82,6 +83,7 @@ M3_STYLE_FILES=(
   public/help.html
   public/search.html
   public/memorabilia.html
+  public/documents.html
   public/privacy.html
   public/editorial-policy.html
   public/404.html

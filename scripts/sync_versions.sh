@@ -33,6 +33,7 @@ SITE_FILES=(
   public/help.html
   public/search.html
   public/memorabilia.html
+  public/documents.html
   public/privacy.html
   public/editorial-policy.html
   public/404.html
@@ -87,7 +88,7 @@ perl -0pi -e "s#/css/memorabilia\\.css\\?v=[0-9A-Za-z.-]+#/css/memorabilia.css?v
 perl -0pi -e "s#/js/shared-country-name-ko\\.js\\?v=[0-9A-Za-z.-]+#/js/shared-country-name-ko.js?v=${ASSET_VERSION}#g" public/wosm-members.html
 
 # public/admin.html — admin-memorabilia.js + memorabilia 공유 자산 (public/admin.html 도 같은 public/css/shared module 사용)
-perl -0pi -e "s#/js/admin-memorabilia\\.js\\?v=[0-9A-Za-z.-]+#/js/admin-memorabilia.js?v=${ASSET_VERSION}#g; s#/js/admin-memorabilia-comments\\.js\\?v=[0-9A-Za-z.-]+#/js/admin-memorabilia-comments.js?v=${ASSET_VERSION}#g; s#/js/memorabilia-shared\\.js\\?v=[0-9A-Za-z.-]+#/js/memorabilia-shared.js?v=${ASSET_VERSION}#g; s#/css/memorabilia\\.css\\?v=[0-9A-Za-z.-]+#/css/memorabilia.css?v=${ASSET_VERSION}#g" public/admin.html
+perl -0pi -e "s#/js/admin-memorabilia\\.js\\?v=[0-9A-Za-z.-]+#/js/admin-memorabilia.js?v=${ASSET_VERSION}#g; s#/js/admin-documents\\.js\\?v=[0-9A-Za-z.-]+#/js/admin-documents.js?v=${ASSET_VERSION}#g; s#/js/admin-memorabilia-comments\\.js\\?v=[0-9A-Za-z.-]+#/js/admin-memorabilia-comments.js?v=${ASSET_VERSION}#g; s#/js/memorabilia-shared\\.js\\?v=[0-9A-Za-z.-]+#/js/memorabilia-shared.js?v=${ASSET_VERSION}#g; s#/css/memorabilia\\.css\\?v=[0-9A-Za-z.-]+#/css/memorabilia.css?v=${ASSET_VERSION}#g" public/admin.html
 
 perl -0pi -e "s/\\/dreampath\\/app\\.js\\?v=[0-9A-Za-z.-]+/\\/dreampath\\/app.js?v=${ASSET_VERSION}/g" public/dreampath/index.html
 perl -0pi -e "s#templates\\.css\\?v=[0-9A-Za-z.-]+#templates.css?v=${ASSET_VERSION}#g; s#dp-assets\\.js\\?v=[0-9A-Za-z.-]+#dp-assets.js?v=${ASSET_VERSION}#g; s#templates-export\\.js\\?v=[0-9A-Za-z.-]+#templates-export.js?v=${ASSET_VERSION}#g; s#templates-app\\.js\\?v=[0-9A-Za-z.-]+#templates-app.js?v=${ASSET_VERSION}#g" "public/dreampath/templates/DreamPath - Document Templates.html"

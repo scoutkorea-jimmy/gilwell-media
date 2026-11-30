@@ -36,7 +36,7 @@ test('상단 메뉴는 /api/home 이 실패해도 보인다', async ({ page }) =
 
   // 실제로 이동 가능한 링크가 있어야 "메뉴가 보인다"고 할 수 있다.
   await expect(nav.locator('a[href="/latest"]')).toBeVisible();
-  await expect(nav.locator('a[href="/jamboree16"]')).toBeVisible();
+  await expect(nav.locator('a[href="/jamboree16"]')).toHaveCount(0);
 });
 
 test('/api/home 실패가 SSR 로 채워진 기사 목록을 지우지 않는다', async ({ page }) => {

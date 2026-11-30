@@ -811,7 +811,7 @@ function TweaksUI({ tweaks, setTweak, active, setActive }) {
                      onChange={(v) => setTx('contactWeb', v)} />
         <TweakText   label={isEn ? 'Instagram' : '인스타'}     value={txVal('contactInsta')}
                      onChange={(v) => setTx('contactInsta', v)} />
-        <TweakText   label={isEn ? 'Story tips' : '기사제보'}   value={txVal('contactStory')}
+        <TweakText   label={isEn ? 'Story tips' : '소식·자료 제보'}   value={txVal('contactStory')}
                      onChange={(v) => setTx('contactStory', v)} />
         <TweakText   label={isEn ? 'Inquiries' : '문의'}       value={txVal('contactInfo')}
                      onChange={(v) => setTx('contactInfo', v)} />

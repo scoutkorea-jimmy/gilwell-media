@@ -639,7 +639,7 @@ function EndingCard({ idx, total, tweaks }) {
             {[
               { k:'WEB',       v: pickLang(tweaks, 'contactWeb') },
               { k:'INSTAGRAM', v: pickLang(tweaks, 'contactInsta') },
-              { k: tweaks.lang === 'en' ? 'STORY TIPS' : '기사제보', v: pickLang(tweaks, 'contactStory') },
+              { k: tweaks.lang === 'en' ? 'STORY TIPS' : '소식·자료 제보', v: pickLang(tweaks, 'contactStory') },
               { k: tweaks.lang === 'en' ? 'INQUIRIES'  : '문의',     v: pickLang(tweaks, 'contactInfo') },
             ].map(x => (
               <div key={x.k} style={{

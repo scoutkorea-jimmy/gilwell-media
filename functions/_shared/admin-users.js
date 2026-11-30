@@ -38,6 +38,7 @@ export const ADMIN_MENUS = Object.freeze([
     {"slug":"glossary","label":"용어집","actions":["view","write"]},
     {"slug":"wosm-members","label":"세계연맹 회원국","actions":["view","write"]},
     {"slug":"reference-sites","label":"기사 참고 사이트","actions":["view","write"]},
+    {"slug":"documents","label":"공식 문서","actions":["view","write"]},
     {"slug":"memorabilia","label":"기념품 도감","actions":["view","write"]},
     {"slug":"memorabilia-categories","label":"도감 분류 관리","actions":["view","write"]},
     {"slug":"memorabilia-events","label":"행사 카탈로그","actions":["view","write"]},

@@ -18,6 +18,7 @@
     'nav.resources_group': { ko: '스카우트 자료실', en: 'Scout Resources' },
     'nav.glossary': { ko: '용어집', en: 'Glossary' },
     'nav.memorabilia': { ko: '스카우트 기념품 도감', en: 'Scout Memorabilia' },
+    'nav.documents': { ko: '공식 문서', en: 'Official Documents' },
     'hero.eyebrow': { ko: 'BP미디어 · bpmedia.net', en: 'BPmedia · bpmedia.net' },
     'hero.title': { ko: '스카우트 운동의 소식을\n기록합니다', en: 'Recording the\nScout Movement' },
     'hero.sub': { ko: '한국스카우트연맹과 세계스카우트연맹의 소식을 자발적인 봉사로 전합니다', en: 'Delivering Scout news through volunteer effort.' },
@@ -108,6 +109,7 @@
     'nav.resources_group': true,
     'nav.glossary': true,
     'nav.memorabilia': true,
+    'nav.documents': true,
   };
 
   GW.t = function (key) {
@@ -127,7 +129,6 @@
     { href: '/contributors', key: 'nav.contributors' },
     { href: '/', key: 'nav.home' },
     { href: '/latest', key: 'nav.latest' },
-    { href: '/jamboree16', key: 'nav.jamboree16' },
     { href: '/korea', key: 'nav.korea' },
     { href: '/apr', key: 'nav.apr' },
     { href: '/wosm', key: 'nav.wosm' },
@@ -135,6 +136,7 @@
     { href: '/people', key: 'nav.people' },
     { href: '/glossary', key: 'nav.glossary' },
     { href: '/memorabilia', key: 'nav.memorabilia' },
+    { href: '/documents', key: 'nav.documents' },
   ];
 
   // 1차/2차 메뉴 구조 — desktop nav + mobile drawer 모두 이 정의를 따른다.
@@ -142,7 +144,6 @@
   GW.NAV_STRUCTURE = [
     { type: 'link',  href: '/',             key: 'nav.home' },
     { type: 'link',  href: '/latest',       key: 'nav.latest' },
-    { type: 'link',  href: '/jamboree16',   key: 'nav.jamboree16' },
     { type: 'group', key: 'nav.news_group', children: [
       { href: '/korea', key: 'nav.korea' },
       { href: '/apr',   key: 'nav.apr' },
@@ -153,6 +154,7 @@
       { href: '/wosm-members', key: 'nav.wosm_members' },
       { href: '/glossary',     key: 'nav.glossary' },
     ] },
+    { type: 'link',  href: '/documents',    key: 'nav.documents' },
     { type: 'link',  href: '/memorabilia',  key: 'nav.memorabilia' },
     { type: 'link',  href: '/contributors', key: 'nav.contributors' },
   ];

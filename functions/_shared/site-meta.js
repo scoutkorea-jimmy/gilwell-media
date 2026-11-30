@@ -84,6 +84,10 @@ const DEFAULT_SITE_META = {
       title: '스카우트 기념품 도감 · BP미디어',
       description: '패치·뱃지·메달·항건·우표·책자 등 한국과 세계의 스카우트 기념품을 한 곳에 모은 도감입니다. 국문·영문 어느 쪽으로도 검색할 수 있습니다.',
     },
+    documents: {
+      title: '스카우트 공식 문서 · BP미디어',
+      description: '세계스카우트연맹·아시아태평양지역의 한국어 번역 문서와 한국스카우트연맹의 공개 자료를 원문 출처 링크로 한곳에 모았습니다.',
+    },
     privacy: {
       title: '개인정보 처리방침 · BP미디어',
       description: 'BP미디어가 수집하는 정보의 범위와 이용 목적, 보관 기간, 이용자의 권리와 문의 방법을 안내합니다.',
@@ -459,7 +463,7 @@ function buildPageStructuredData({ pageKey, title, description, url, imageUrl, d
 // 처럼 목록이 아닌 문서 페이지까지 컬렉션이라고 주장하게 된다. 목록형만 남긴다.
 const COLLECTION_PAGE_KEYS = [
   'latest', 'korea', 'apr', 'wosm', 'people',
-  'glossary', 'memorabilia', 'wosm_members',
+  'glossary', 'memorabilia', 'wosm_members', 'documents',
 ];
 
 function getPageSchemaType(pageKey) {
@@ -501,6 +505,7 @@ function getBreadcrumbLabel(pageKey) {
     people: '스카우트 인물',
     glossary: '스카우트 용어집',
     memorabilia: '스카우트 기념품 도감',
+    documents: '스카우트 공식 문서',
     contributors: '도움을 주신 분들',
     search: '검색',
     editorial_policy: '편집 정책',
@@ -522,6 +527,7 @@ function getPageTopic(pageKey) {
     people: '스카우트 인물',
     glossary: '스카우트 용어집',
     memorabilia: '스카우트 기념품 도감',
+    documents: '스카우트 공식 문서',
     contributors: '후원 및 기여자 소개',
     search: '사이트 검색 결과',
     editorial_policy: '편집 정책',
@@ -543,6 +549,7 @@ function getPageKeywords(pageKey) {
     people: '스카우트 인물, BP미디어',
     glossary: '스카우트 용어집, BP미디어',
     memorabilia: '스카우트 기념품, 스카우트 도감, 스카우트 패치, 스카우트 뱃지, 스카우트 항건, 스카우트 우표, Scout Memorabilia, BP미디어',
+    documents: '스카우트 문서, 세계스카우트연맹 번역, 아시아태평양지역 번역, 한국스카우트연맹 자료, BP미디어',
     contributors: 'BP미디어, 도움을 주신 분들',
     search: 'BP미디어 검색',
     editorial_policy: '편집 정책, 정정 보도, 출처 검증, BP미디어',

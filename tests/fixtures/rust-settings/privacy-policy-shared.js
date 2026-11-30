@@ -27,7 +27,7 @@ export const DEFAULT_PRIVACY_POLICY_HTML = `<h1>개인정보 처리방침</h1>
   <li>서비스명: BP미디어 (bpmedia.net)</li>
   <li>운영 주체: 한국 스카우트 운동 자원봉사 네트워크</li>
   <li>문의: <a href="mailto:info@bpmedia.net">info@bpmedia.net</a></li>
-  <li>기사제보: <a href="mailto:story@bpmedia.net">story@bpmedia.net</a></li>
+  <li>소식·자료 제보: <a href="mailto:story@bpmedia.net">story@bpmedia.net</a></li>
 </ul>
 
 <h2>2. 수집하는 개인정보 항목 및 법적 근거 (Art. 6 GDPR)</h2>
@@ -65,7 +65,7 @@ export const DEFAULT_PRIVACY_POLICY_HTML = `<h1>개인정보 처리방침</h1>
       <td>세션 쿠키는 24시간, 선호 쿠키는 1년</td>
     </tr>
     <tr>
-      <td>기사 제보·문의</td>
+      <td>소식·자료 제보·문의</td>
       <td>수신 메일의 발신 이메일·본문</td>
       <td>제보·문의 응대</td>
       <td>동의 (메일 작성 행위)</td>
@@ -77,6 +77,13 @@ export const DEFAULT_PRIVACY_POLICY_HTML = `<h1>개인정보 처리방침</h1>
       <td>댓글 게시·승인·삭제, 스팸·악성 댓글 방지, 작성자 자가 삭제 기능 제공</td>
       <td>동의 (댓글 등록 행위)</td>
       <td>IP·User-Agent 90일 이후 자동 익명화, 그 외 정보는 댓글이 유지되는 동안 보관 (작성자가 비밀번호로 직접 삭제 가능)</td>
+    </tr>
+    <tr>
+      <td>번역 요청</td>
+      <td>요청 문서명·원문 링크·요청 내용, 이름·이메일(선택)</td>
+      <td>번역 요청 접수와 처리 결과 안내</td>
+      <td>동의 (연락처를 남기는 경우)</td>
+      <td>이름·이메일은 요청 처리(완료·반려) 즉시 삭제, 요청 내용은 운영자가 삭제할 때까지. IP 주소는 저장하지 않음</td>
     </tr>
   </tbody>
 </table>

@@ -1,6 +1,42 @@
 {
   "items": [
   {
+    "version": "00.201.00",
+    "date": "2026-11-30",
+    "released_at": "2026-11-30 21:59:42 KST",
+    "summary": "세계스카우트연맹 문서의 한국어 번역본을 내려받는 '공식 문서' 메뉴와 번역 요청 기능을 열고, 잼버리 메뉴를 내렸습니다.",
+    "for_users": [
+      "상단 메뉴에 '공식 문서'를 새로 열었습니다. 세계스카우트연맹 매뉴얼·보고서·연구논문 6건의 한국어 번역본을 원문과 함께 내려받을 수 있습니다.",
+      "각 문서는 표지, 원문 제목, 한국어 제목, 짧은 설명과 함께 보이고, 번역본·원문 다운로드 버튼을 누르면 구글 드라이브에서 열립니다.",
+      "페이지 아래 '번역 요청하기'로 한국어로 읽고 싶은 문서를 알려 주실 수 있습니다. 연락처는 선택이며 요청 처리가 끝나면 바로 삭제합니다.",
+      "제16회 한국잼버리 메뉴를 상단 메뉴에서 내렸습니다. 잼버리 특별관 페이지와 기사는 그대로 볼 수 있습니다.",
+      "화면 곳곳의 '기사제보' 표시를 '소식·자료 제보'로 바꿨습니다.",
+      "버튼·메뉴·카드의 움직임을 짧고 담백하게 정리했습니다. 누르면 살짝 눌리는 반응이 생기고, 휴대폰에서 카드가 떠 있는 채로 남던 현상과 NEW 표시가 계속 깜빡이던 현상을 없앴습니다. 기기의 '동작 줄이기' 설정도 사이트 전체에 적용됩니다."
+    ],
+    "for_developers": [
+      "신규 /documents(public/documents.html) — /api/documents 목록을 기관별(wosm·apr·ksa)로 렌더링, PC 1024px 이상 2열. NAV_STRUCTURE·NAV_ITEMS(site-structure.mjs·site-chrome.js)에 nav.documents 추가, sitemap·site-meta·Rust seo_descriptor 등록.",
+      "D1 migration_078: scout_documents(표지 R2 키 + 원문·번역본 https 링크), scout_document_requests(IP·UA 미저장, done·declined 시 연락처 삭제). API /api/documents, /api/documents/:id, /api/documents/requests, /api/documents/requests/:id. 공개 요청은 IP당 1시간 5회·봇·허니팟 차단.",
+      "잼버리: 메뉴 정의와 HTML·SSR·Rust 셸 대체 메뉴에서 /jamboree16 링크만 제거, 페이지·sitemap 유지. 개인정보 처리방침 기본값에 '번역 요청' 수집 항목 추가.",
+      "모션: m3 spatial 토큰 overshoot 제거(250/300ms cubic-bezier(.23,1,.32,1)), m3-indicator-grow·m3-check-draw 의 중복 시간이 delay 로 읽히던 문제 수정, transition: all 12곳 → 속성 지정, fadeUp 400→250ms, 히어로·갤러리 ease-in-out, NEW 펄스 3회, :active scale(0.97), 터치 기기 hover transform 해제, 전역 prefers-reduced-motion 안전망, @view-transition 200ms. 상단 메뉴는 flex:1 1 auto + min-width:max-content 로 간격 균등.",
+      "테스트: tests/scout-documents-api.test.mjs 6건을 test:rust 에 추가. 사이트 버전 00.200.13 → 00.201.00."
+    ]
+  },
+  {
+    "version": "03.166.00",
+    "date": "2026-11-30",
+    "released_at": "2026-11-30 21:59:42 KST",
+    "summary": "관리자에서 공식 문서를 등록·수정하고 들어온 번역 요청을 처리할 수 있습니다.",
+    "for_users": [
+      "자료 관리 > 스카우트 자료에 '공식 문서' 메뉴를 추가했습니다. 표지 이미지와 원문명, 한국어 제목, 설명, 번역본·원문 구글 드라이브 링크를 등록하고 고치거나 지울 수 있습니다.",
+      "같은 화면에서 번역 요청을 새 요청·진행 중·완료·반려로 관리합니다. 완료나 반려로 바꾸면 요청자 연락처는 자동으로 지워집니다.",
+      "사용자 관리에서 '공식 문서' 보기·쓰기 권한을 따로 줄 수 있습니다."
+    ],
+    "for_developers": [
+      "admin.html #panel-documents + public/js/admin-documents.js(표지 미리보기·형식 사전 검사, 요청 접수함 KST 표시). ADMIN_MENUS 에 documents 슬러그, admin-v3.js 패널 라벨 추가, gateMenuAccess('documents', view/write).",
+      "KMS 0.1.4 잼버리 메뉴 비활성화·공식 문서 기준 추가. 관리자 버전 03.165.00 → 03.166.00."
+    ]
+  },
+  {
     "version": "00.200.13",
     "date": "2026-11-30",
     "released_at": "2026-11-30 13:22:24 KST",

@@ -1273,7 +1273,7 @@
   background: var(--surface);
   color: var(--ink, var(--ink));
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease, transform 150ms cubic-bezier(.23, 1, .32, 1);
 }
 .memo-like-btn:hover { border-color: var(--color-fire-red, var(--fire-red-border)); }
 .memo-like-btn[aria-pressed="true"] {

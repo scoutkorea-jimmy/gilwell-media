@@ -109,8 +109,9 @@
   /* M3 easing + Expressive spring 근사값 */
   --md-sys-motion-easing-emphasized: cubic-bezier(.2, 0, 0, 1);
   --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(.05, .7, .1, 1);
-  --md-sys-motion-spring-fast-spatial: 350ms cubic-bezier(.42, 1.67, .21, .9);
-  --md-sys-motion-spring-default-spatial: 500ms cubic-bezier(.38, 1.21, .22, 1);
+  /* 2026-11-30 모션 정리: 튀어 오르는(overshoot) 스프링 대신 강한 ease-out, UI 300ms 이하 */
+  --md-sys-motion-spring-fast-spatial: 250ms cubic-bezier(.23, 1, .32, 1);
+  --md-sys-motion-spring-default-spatial: 300ms cubic-bezier(.23, 1, .32, 1);
   --md-sys-motion-spring-fast-effects: 150ms cubic-bezier(.31, .94, .34, 1);
   --md-sys-motion-spring-default-effects: 200ms cubic-bezier(.34, .8, .34, 1);
   --md-sys-motion-fast: var(--md-sys-motion-spring-fast-effects);
@@ -216,7 +217,7 @@ body *:not(svg):not(path):not(circle):not(line):not(polyline):not(polygon):not(r
 }
 
 /* Common buttons — M3 Expressive small button: 높이 40(터치 48), 좌우 16, label-large */
-:where(.scout-topic-entry .topic-links a, .submit-btn, .cancel-btn, .memo-btn, .jam16-link-btn, .home-subscribe-btn, .post-like-btn, .post-action-btn, .search-page-btn, .calendar-map-search-btn, .bw-btn, .write-btn, .calendar-manage-btn, .calendar-today-btn, .calendar-current-month-btn, .glossary-admin-toggle-btn, .glossary-description-toggle, .member-country-toggle, #board-pw-submit, #board-pw-cancel, #post-login-submit-btn, #post-login-cancel-btn, #calendar-login-submit-btn) {
+:where(.scout-topic-entry .topic-links a, .doc-download, .doc-request-submit, .submit-btn, .cancel-btn, .memo-btn, .jam16-link-btn, .home-subscribe-btn, .post-like-btn, .post-action-btn, .search-page-btn, .calendar-map-search-btn, .bw-btn, .write-btn, .calendar-manage-btn, .calendar-today-btn, .calendar-current-month-btn, .glossary-admin-toggle-btn, .glossary-description-toggle, .member-country-toggle, #board-pw-submit, #board-pw-cancel, #post-login-submit-btn, #post-login-cancel-btn, #calendar-login-submit-btn) {
   min-height: var(--md-comp-button-height) !important;
   display: inline-flex;
   align-items: center;
@@ -235,22 +236,23 @@ body *:not(svg):not(path):not(circle):not(line):not(polyline):not(polygon):not(r
     background-color var(--md-sys-motion-spring-fast-effects),
     color var(--md-sys-motion-spring-fast-effects),
     box-shadow var(--md-sys-motion-spring-fast-effects),
-    border-radius var(--md-sys-motion-spring-fast-spatial);
+    border-radius var(--md-sys-motion-spring-fast-spatial),
+    transform 150ms cubic-bezier(.23, 1, .32, 1);
 }
 
 /* 상태 레이어: 배경색과 무관하게 현재 글자색을 8%(hover)·10%(pressed) 겹친다. */
 @media (hover: hover) {
-  :where(.scout-topic-entry .topic-links a, .submit-btn, .cancel-btn, .memo-btn, .jam16-link-btn, .home-subscribe-btn, .post-like-btn, .post-action-btn, .search-page-btn, .calendar-map-search-btn, .bw-btn, .write-btn, .calendar-manage-btn, .calendar-today-btn, .calendar-current-month-btn, .calendar-nav-btn, .glossary-admin-toggle-btn, .glossary-description-toggle, .member-country-toggle, .tag-filter-btn, .filter-btn, .board-sort-btn, .board-period-btn, .board-days-btn, .search-scope-btn, .glossary-letter-btn, .members-view-chip, .calendar-view-btn, .calendar-filter-chip, .post-page-tag, .board-page-btn):hover:not(:disabled) {
+  :where(.scout-topic-entry .topic-links a, .doc-download, .doc-request-submit, .submit-btn, .cancel-btn, .memo-btn, .jam16-link-btn, .home-subscribe-btn, .post-like-btn, .post-action-btn, .search-page-btn, .calendar-map-search-btn, .bw-btn, .write-btn, .calendar-manage-btn, .calendar-today-btn, .calendar-current-month-btn, .calendar-nav-btn, .glossary-admin-toggle-btn, .glossary-description-toggle, .member-country-toggle, .tag-filter-btn, .filter-btn, .board-sort-btn, .board-period-btn, .board-days-btn, .search-scope-btn, .glossary-letter-btn, .members-view-chip, .calendar-view-btn, .calendar-filter-chip, .post-page-tag, .board-page-btn):hover:not(:disabled) {
     box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor var(--md-sys-state-hover), transparent);
   }
 }
 
-:where(.scout-topic-entry .topic-links a, .submit-btn, .cancel-btn, .memo-btn, .jam16-link-btn, .home-subscribe-btn, .post-like-btn, .post-action-btn, .search-page-btn, .calendar-map-search-btn, .bw-btn, .write-btn, .calendar-manage-btn, .calendar-today-btn, .calendar-current-month-btn, .calendar-nav-btn, .glossary-admin-toggle-btn, .glossary-description-toggle, .member-country-toggle, .tag-filter-btn, .filter-btn, .board-sort-btn, .board-period-btn, .board-days-btn, .search-scope-btn, .glossary-letter-btn, .members-view-chip, .calendar-view-btn, .calendar-filter-chip, .post-page-tag, .board-page-btn):active:not(:disabled) {
+:where(.scout-topic-entry .topic-links a, .doc-download, .doc-request-submit, .submit-btn, .cancel-btn, .memo-btn, .jam16-link-btn, .home-subscribe-btn, .post-like-btn, .post-action-btn, .search-page-btn, .calendar-map-search-btn, .bw-btn, .write-btn, .calendar-manage-btn, .calendar-today-btn, .calendar-current-month-btn, .calendar-nav-btn, .glossary-admin-toggle-btn, .glossary-description-toggle, .member-country-toggle, .tag-filter-btn, .filter-btn, .board-sort-btn, .board-period-btn, .board-days-btn, .search-scope-btn, .glossary-letter-btn, .members-view-chip, .calendar-view-btn, .calendar-filter-chip, .post-page-tag, .board-page-btn):active:not(:disabled) {
   box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor var(--md-sys-state-pressed), transparent);
 }
 
 /* Expressive shape morph: 둥근 버튼은 누르는 동안 모서리가 small로 좁아진다. */
-:where(.scout-topic-entry .topic-links a, .submit-btn, .cancel-btn, .memo-btn, .jam16-link-btn, .home-subscribe-btn, .post-like-btn, .search-page-btn, .calendar-map-search-btn, .bw-btn, .write-btn, .calendar-manage-btn, .calendar-today-btn, .glossary-admin-toggle-btn, .member-country-toggle):active:not(:disabled) {
+:where(.scout-topic-entry .topic-links a, .doc-download, .doc-request-submit, .submit-btn, .cancel-btn, .memo-btn, .jam16-link-btn, .home-subscribe-btn, .post-like-btn, .search-page-btn, .calendar-map-search-btn, .bw-btn, .write-btn, .calendar-manage-btn, .calendar-today-btn, .glossary-admin-toggle-btn, .member-country-toggle):active:not(:disabled) {
   border-radius: var(--md-sys-shape-small) !important;
 }
 
@@ -521,10 +523,13 @@ input[type='radio'] {
   text-transform: none !important;
 }
 
+/* 각 메뉴는 글자 폭을 기본으로 갖고 남는 공간만 똑같이 나눈다 → 글자 사이 간격이 같다.
+   예전 flex:1 1 0 + min-width:0 은 모든 칸을 같은 폭으로 강제해, 긴 드롭다운 제목이
+   옆 칸으로 넘쳐 '스카우트 소식'·'스카우트 자료실'이 붙어 보였다 (메뉴 7개, 2026-11-30). */
 .nav.nav-grouped > .nav-link,
 .nav.nav-grouped > .nav-group {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
+  min-width: max-content;
   align-self: stretch;
 }
 
@@ -1500,7 +1505,7 @@ input[type='radio'] {
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
   transform: rotate(45deg);
-  animation: m3-check-draw 350ms var(--md-sys-motion-spring-fast-spatial) both;
+  animation: m3-check-draw var(--md-sys-motion-spring-fast-spatial) both; /* 토큰에 시간이 들어 있어 앞에 시간을 또 쓰면 지연(delay)이 된다 */
 }
 
 /*
@@ -2084,7 +2089,7 @@ html body .mobile-nav-sublink.active {
   background-image: linear-gradient(var(--m3-indicator, var(--md-sys-color-secondary-container)), var(--m3-indicator, var(--md-sys-color-secondary-container))) !important;
   background-repeat: no-repeat !important;
   background-position: center !important;
-  animation: m3-indicator-grow 500ms var(--md-sys-motion-spring-default-spatial) both;
+  animation: m3-indicator-grow var(--md-sys-motion-spring-default-spatial) both; /* 시간을 또 쓰면 지연(delay)으로 읽혀 표시가 늦게 시작됐다 */
 }
 
 html body .mobile-nav-link.active,

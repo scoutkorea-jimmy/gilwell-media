@@ -1,6 +1,6 @@
 /**
  * Gilwell Media · Admin Console V3
- * Version: 03.165.00
+ * Version: 03.166.00
  *
  * Versioning:
  *   V3.aaa.bb
@@ -1487,6 +1487,7 @@
     'memorabilia-categories': '도감 분류 관리',
     'memorabilia-events': '행사 카탈로그',
     'memorabilia-comments': '도감 댓글 승인',
+    documents: '공식 문서',
   };
 
   // Permission guard — prevents members from bypassing sidebar gating via URL
@@ -10950,7 +10951,7 @@
       _metaField('site-footer-title',    '사이트명', footer.title || '') +
       _metaField('site-footer-desc',     '설명',     footer.description || '') +
       _metaField('site-footer-domain',   '도메인',   footer.domain_label || '') +
-      _metaField('site-footer-tip',      '기사 제보 이메일', footer.tip_email || '') +
+      _metaField('site-footer-tip',      '소식·자료 제보 이메일', footer.tip_email || '') +
       _metaField('site-footer-contact',  '문의 이메일',      footer.contact_email || '') +
     '</div></section>';
     html += '<section class="v3-work-group"><h3 class="v3-work-heading">검색엔진 소유권 인증</h3>';

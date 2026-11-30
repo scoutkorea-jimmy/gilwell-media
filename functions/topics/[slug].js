@@ -139,7 +139,6 @@ export function renderTopicShell({title,meta,articleList,news,topic}) {
       <a href="/contributors" data-i18n="nav.contributors" data-fallback-label="도움을 주신 분들"></a>
       <a href="/" data-i18n="nav.home" data-fallback-label="홈"></a>
       <a href="/latest" data-i18n="nav.latest" data-fallback-label="최신 소식"></a>
-      <a href="/jamboree16" data-i18n="nav.jamboree16" data-fallback-label="제16회 한국잼버리"></a>
       <a href="/korea" data-i18n="nav.korea" data-fallback-label="Korea"></a>
       <a href="/apr" data-i18n="nav.apr" data-fallback-label="APR"></a>
       <a href="/wosm" data-i18n="nav.wosm" data-fallback-label="World"></a>
@@ -187,7 +186,7 @@ export function renderTopicShell({title,meta,articleList,news,topic}) {
         <h4 data-footer-role="title">BP미디어</h4>
         <p data-footer-role="description">BP미디어는 스카우트 네트워크의 자발적인 봉사로 운영됩니다.</p>
         <p data-footer-role="domain" style="margin-top:6px;">bpmedia.net</p>
-        <p>기사제보: <!--email_off--><a data-footer-role="tip-email" href="mailto:story@bpmedia.net">story@bpmedia.net</a><!--/email_off--></p>
+        <p>소식·자료 제보: <!--email_off--><a data-footer-role="tip-email" href="mailto:story@bpmedia.net">story@bpmedia.net</a><!--/email_off--></p>
         <p>문의: <!--email_off--><a data-footer-role="contact-email" href="mailto:info@bpmedia.net">info@bpmedia.net</a><!--/email_off--></p>
         <p class="footer-about-link"><a href="/about">About us</a></p>
         <p class="footer-privacy-link"><a href="/privacy" data-footer-role="privacy-link">개인정보 처리방침</a></p>

@@ -17,6 +17,7 @@ export const DEFAULT_NAV_LABELS = Object.freeze({
   'nav.wosm_members': { ko: '세계연맹 회원국 현황', en: 'WOSM Members Status' },
   'nav.glossary': { ko: '용어집', en: 'Glossary' },
   'nav.memorabilia': { ko: '스카우트 기념품 도감', en: 'Scout Memorabilia' },
+  'nav.documents': { ko: '공식 문서', en: 'Official Documents' },
 });
 
 // 1차/2차 메뉴 구조 — 사이트 nav 의 단일 원본. site-chrome.js / fallback sync 가
@@ -25,7 +26,6 @@ export const DEFAULT_NAV_LABELS = Object.freeze({
 export const NAV_STRUCTURE = Object.freeze([
   { type: 'link',  href: '/',             key: 'nav.home' },
   { type: 'link',  href: '/latest',       key: 'nav.latest' },
-  { type: 'link',  href: '/jamboree16',   key: 'nav.jamboree16' },
   { type: 'group',                        key: 'nav.news_group', children: [
     { href: '/korea',                     key: 'nav.korea' },
     { href: '/apr',                       key: 'nav.apr' },
@@ -36,6 +36,7 @@ export const NAV_STRUCTURE = Object.freeze([
     { href: '/wosm-members',              key: 'nav.wosm_members' },
     { href: '/glossary',                  key: 'nav.glossary' },
   ] },
+  { type: 'link',  href: '/documents',    key: 'nav.documents' },
   { type: 'link',  href: '/memorabilia',  key: 'nav.memorabilia' },
   { type: 'link',  href: '/contributors', key: 'nav.contributors' },
 ]);
@@ -45,7 +46,6 @@ export const NAV_ITEMS = Object.freeze([
   { href: '/contributors', key: 'nav.contributors' },
   { href: '/', key: 'nav.home' },
   { href: '/latest', key: 'nav.latest' },
-  { href: '/jamboree16', key: 'nav.jamboree16' },
   { href: '/korea', key: 'nav.korea' },
   { href: '/apr', key: 'nav.apr' },
   { href: '/wosm', key: 'nav.wosm' },
@@ -53,6 +53,7 @@ export const NAV_ITEMS = Object.freeze([
   { href: '/people', key: 'nav.people' },
   { href: '/glossary', key: 'nav.glossary' },
   { href: '/memorabilia', key: 'nav.memorabilia' },
+  { href: '/documents', key: 'nav.documents' },
 ]);
 
 export const SITE_PAGE_KEY_BY_PATH = Object.freeze({
@@ -67,6 +68,7 @@ export const SITE_PAGE_KEY_BY_PATH = Object.freeze({
   '/glossary': 'glossary',
   '/contributors': 'contributors',
   '/memorabilia': 'memorabilia',
+  '/documents': 'documents',
   '/search': 'search',
   '/editorial-policy': 'editorial_policy',
   '/about': 'about',
@@ -94,6 +96,8 @@ export const SITE_PATH_TITLE_FALLBACKS = Object.freeze({
   '/glossary.html': DEFAULT_NAV_LABELS['nav.glossary'].ko,
   '/memorabilia': DEFAULT_NAV_LABELS['nav.memorabilia'].ko,
   '/memorabilia.html': DEFAULT_NAV_LABELS['nav.memorabilia'].ko,
+  '/documents': DEFAULT_NAV_LABELS['nav.documents'].ko,
+  '/documents.html': DEFAULT_NAV_LABELS['nav.documents'].ko,
   '/contributors': DEFAULT_NAV_LABELS['nav.contributors'].ko,
   '/contributors.html': DEFAULT_NAV_LABELS['nav.contributors'].ko,
   '/about': '운영 주체',

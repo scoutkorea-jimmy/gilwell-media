@@ -161,6 +161,13 @@ Owner approved commit/push/deploy. Public commit202191a5 pushed to main; standar
 
 2026-11-02 작업 중: 관리자 카드뉴스에서 ISO 주차를 선택해 해당 월~일 KST 공개 기사로 수동 호를 준비하고 기존 호를 재사용하는 변경을 작성했다. 기존 최근 7일 수동 제작 및 자동 제작 중지 상태를 유지한다. 로컬 검증과 운영 배포는 각각 별도 상태로 확인한다.
 
+## 2026-11-02 — 제보 표시 문구 수정 (로컬 완료·미배포)
+
+- 요청: ‘기사제보’를 ‘소식·자료 제보’로 변경. 공개 HTML 17개, 기사/특집/주제 SSR와 Rust 셸, 카드뉴스 표시·편집 라벨, 관리자 이메일 필드, 개인정보 처리방침 기본 문구와 비교 fixture 총 28파일의 표시 문구만 수정. 메일 주소·링크·설정 키·영문·기존 변경 이력 보존. Dreampath 로직/인증/운영 DB 쓰기 없음.
+- 검증: JS 구문·diff 검사, public SSR 검사, Rust/Wasm 빌드, Rust SSR 18/18 통과. Chrome 1440/320px 푸터 문구·mailto·문단 넘침 검사 통과.
+- Git main은 시작 시 origin/main과 동일, 작업트리 clean. 커밋·푸시·배포 안 함. Site 규칙에 따른 승인 대기. 원격 P0 SELECT는 Cloudflare 7403으로 미확인. 진단 기록은 작업 폴더 work/bpmedia-tip-label-failures.md.
+- 다음: rules/03-deploy.md와 rules/02-versioning.md 확인 → 배포 승인 후 기존 Cloudflare 인증/P0 조회 확인 → 버전/changelog 동기화와 필수 릴리스 검사 → 커밋·푸시·표준 배포·라이브 확인.
+
 ## 2026-11-08 — 캘린더 폐지 릴리스 (배포 완료)
 
 - 최신 사용자 결정: 문서·번역본 자료실 계획 취소, 캘린더 기능 제거만 수행. 승인 전 커밋·푸시·배포하지 않음.
@@ -176,3 +183,17 @@ Owner approved commit/push/deploy. Public commit202191a5 pushed to main; standar
 - 라이브 /calendar(.html,/), 일정/태그/안내문API410, 전용JS/CSS404. 공개·관리자 메뉴·sitemap에서 제거. 빈 POST/HEAD도410. 운영 calendar_events35건·기존 제보 문구 보존.
 - 검증: Rust340/340, workerd/격리D1 3/3, 관리자 포커스 브라우저4/4, 메타데이터·노출경계·공개SSR. 표준 공개 기사 감사588건/오류0. snapshot20261108T135744Z-3a3e4cc2 저장.
 - 원래 체크아웃을 배포 커밋으로 동기화하고 기존 미배포 제보 문구28파일을 보존. 별도 문서·PDF 자료실은 배포하지 않음. 실제 네이티브 브라우저 확인은 사용자 동시 조작으로 중단됐으며 라이브HTTP와 로컬Chrome 검증을 구분한다.
+
+## 2026-11-30 — 잼버리 메뉴 비활성화·공식 문서 페이지 (로컬 완료·미배포)
+
+- 요청: 공개 메뉴에서 '제16회 한국잼버리' 제거(페이지는 유지), 상위 메뉴 '공식 문서'(/documents) 신설. 오너가 관리자에서 표지·PDF를 직접 올리는 방식 선택, 기관별 구분.
+- 잼버리: NAV_STRUCTURE·NAV_ITEMS·HTML/SSR/Rust 셸 대체 메뉴에서 링크만 제거. /jamboree16 페이지·sitemap·메타 유지.
+- 공식 문서: D1 scout_documents(db/migration_078_scout_documents.sql), API /api/documents(GET 공개, POST 업로드)·/api/documents/:id(PUT, DELETE), 권한 슬러그 documents, 관리자 패널 js/admin-documents.js. 파일은 R2 POST_IMAGES(document-*), /api/images/ 로 제공. 카드: 표지 | 원문명(영어)·국문 제목·설명 300자 이내·PDF 내려받기 버튼.
+- 검증: Rust·계약 테스트(test:rust, 신규 scout-documents-api 포함) 통과, 로컬 wrangler + 로컬 D1/R2 시험 데이터로 데스크톱·모바일 화면 확인, 메뉴 스모크 1/1. 관리자 패널 화면은 로그인 미수행으로 미확인(API는 테스트로 확인). 로컬 sitemap.xml 503은 미해결 미확인.
+- emilkowalski/skills 전역 설치(~/.claude/skills, MIT, 마크다운만) 후 emil-design-eng·break-ui 기준 개선: PDF 버튼 눌림 반응·파일 크기 표시, 표지 클릭 시 PDF, 깨진 표지 빈 자리 처리, 목록 1회 페이드(동작 줄이기 존중), 관리자 업로드 진행률·표지 미리보기·브라우저 사전 검사, 서버는 PDF를 메모리 복사 없이 R2로 전달. 320px 최악 데이터에서 가로 넘침 없음 확인.
+- 오너 요청으로 PDF 업로드 제거 → 번역본·원문 구글 드라이브 링크 2개(https, 하나 이상)로 변경. 표지만 R2 업로드. 공개 카드 버튼 '번역본 다운로드'(채움)·'원문 다운로드'(테두리), 새 창.
+- 로컬 관리자 로그인: 로컬 전용 .dev.vars(git 제외) 생성, 로컬 D1에 admin_users·admin_login_attempts·누락 열 추가. 운영 무관.
+- 로컬 샘플 문서·표지·스크린샷 삭제. '번역 요청하기' 양식+관리자 접수함 추가(테스트 6건 포함, 전체 348 통과). 운영 개인정보 처리방침(DB 저장본)에는 '번역 요청' 행을 배포 때 관리자 화면에서 추가해야 함.
+- 세계연맹 문서 6건(헌장 2건 제외) 등록 데이터 work/documents-seed(표지·insert.sql). 상단 메뉴 7개 간격: m3-site.css .nav-grouped 항목을 flex:1 1 auto + min-width:max-content 로 바꿔 글자 사이 간격 균등(901~1920·768px 확인). 버전 00.201.00/03.166.00·changelog 준비, verify_release_metadata 통과. 오너 배포 보류 중(승인 시 P0 #53 해결 처리·운영 처리방침에 도감 댓글 행 추가 포함).
+- 공식 문서 검색(제목·원문명·설명, 띄어쓰기·대소문자 무시, 없으면 번역 요청으로 이어 문서명 자동 입력). 스킬 설치: dylantarre/animation-principles 132개(전역, MIT, md만). 공개 사이트 모션 정리(changelog 00.201.00 개발자 항목 참고). 로컬 smoke 2건 실패는 로컬 DB 기사 부족(post/6 없음) 때문으로 운영 데이터 기준 테스트라 미확인.
+- 배포 시: 운영 D1에 migration_078 먼저 적용 → 버전·changelog → 표준 배포. KMS 운영본(D1) 0.1.4 반영, 운영 개인정보 처리방침 '번역 요청' 행 반영 필요. 커밋·푸시·배포 안 함.

@@ -68,7 +68,6 @@ export async function onRequestGet({ params, env, request }) {
   const navContributors = getNavLabel(navLabels, 'nav.contributors', 'ko');
   const navHome = getNavLabel(navLabels, 'nav.home', 'ko');
   const navLatest = getNavLabel(navLabels, 'nav.latest', 'ko');
-  const navJamboree16 = getNavLabel(navLabels, 'nav.jamboree16', 'ko');
   const navKorea = getNavLabel(navLabels, 'nav.korea', 'ko');
   const navApr = getNavLabel(navLabels, 'nav.apr', 'ko');
   const navWosm = getNavLabel(navLabels, 'nav.wosm', 'ko');
@@ -239,12 +238,12 @@ export async function onRequestGet({ params, env, request }) {
   <link rel="icon" type="image/png" sizes="48x48" href="/img/favicon-48.png"/>
   <link rel="apple-touch-icon" href="/img/logo.png"/>
   <link rel="shortcut icon" href="/img/favicon-48.png"/>
-  <link rel="stylesheet" href="/css/style.css?v=20261130042225">
-  <link rel="stylesheet" href="/css/post.css?v=20261130042225">
-  <link rel="stylesheet" href="/css/topics.css?v=20261130042225">
-  <link rel="stylesheet" href="/css/chatbot.css?v=20261130042225">
-  <link rel="stylesheet" href="/css/dark-mode.css?v=20261130042225">
-  <link rel="stylesheet" href="/css/m3-site.css?v=20261130042225">
+  <link rel="stylesheet" href="/css/style.css?v=20261130125329">
+  <link rel="stylesheet" href="/css/post.css?v=20261130125329">
+  <link rel="stylesheet" href="/css/topics.css?v=20261130125329">
+  <link rel="stylesheet" href="/css/chatbot.css?v=20261130125329">
+  <link rel="stylesheet" href="/css/dark-mode.css?v=20261130125329">
+  <link rel="stylesheet" href="/css/m3-site.css?v=20261130125329">
 </head>
 <body class="post-page">
   <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -301,7 +300,6 @@ export async function onRequestGet({ params, env, request }) {
       <a href="/contributors" data-i18n="nav.contributors" data-fallback-label="${escapeHtml(navContributors)}" aria-label="${escapeHtml(navContributors)}"></a>
       <a href="/" data-i18n="nav.home" data-fallback-label="${escapeHtml(navHome)}" aria-label="${escapeHtml(navHome)}"></a>
       <a href="/latest" data-i18n="nav.latest" data-fallback-label="${escapeHtml(navLatest)}" aria-label="${escapeHtml(navLatest)}"></a>
-      <a href="/jamboree16" data-i18n="nav.jamboree16" data-fallback-label="${escapeHtml(navJamboree16)}" aria-label="${escapeHtml(navJamboree16)}"></a>
       <a href="/korea" data-i18n="nav.korea" data-fallback-label="${escapeHtml(navKorea)}" aria-label="Korea"></a>
       <a href="/apr" data-i18n="nav.apr" data-fallback-label="${escapeHtml(navApr)}" aria-label="APR"></a>
       <a href="/wosm" data-i18n="nav.wosm" data-fallback-label="${escapeHtml(navWosm)}" aria-label="World"></a>
@@ -382,14 +380,14 @@ export async function onRequestGet({ params, env, request }) {
         <h4 data-footer-role="title">${SITE_BRAND_NAME}</h4>
         <p data-footer-role="description">${SITE_BRAND_NAME}는 스카우트 네트워크의 자발적인 봉사로 운영됩니다.</p>
         <p data-footer-role="domain" style="margin-top:6px;">${SITE_DOMAIN_LABEL}</p>
-        <p>기사제보: <!--email_off--><a data-footer-role="tip-email" href="mailto:${DEFAULT_CONTACT_EMAILS.tip}">${DEFAULT_CONTACT_EMAILS.tip}</a><!--/email_off--></p>
+        <p>소식·자료 제보: <!--email_off--><a data-footer-role="tip-email" href="mailto:${DEFAULT_CONTACT_EMAILS.tip}">${DEFAULT_CONTACT_EMAILS.tip}</a><!--/email_off--></p>
         <p>문의: <!--email_off--><a data-footer-role="contact-email" href="mailto:${DEFAULT_CONTACT_EMAILS.contact}">${DEFAULT_CONTACT_EMAILS.contact}</a><!--/email_off--></p>
       </div>
       <div class="footer-admin">
         <h4>관리자</h4>
         <a href="/admin.html">관리자 페이지 →</a>
         <a href="/glossary-raw">용어집 RAW로 보기 →</a>
-        <p class="footer-build">Site <span class="site-build-version">V00.200.13</span> · Admin <span class="admin-build-version">V03.165.00</span></p>
+        <p class="footer-build">Site <span class="site-build-version">V00.201.00</span> · Admin <span class="admin-build-version">V03.166.00</span></p>
       </div>
       <div class="footer-bottom">
         <p data-i18n="footer.copyright">© 2026 ${SITE_BRAND_NAME} · ${SITE_DOMAIN_LABEL}</p>
@@ -619,10 +617,10 @@ export async function onRequestGet({ params, env, request }) {
 
   <script>window.GW_BOOT_RUNTIME=${serializeForScript(publicRuntime)};window.GW_KAKAO_JS_KEY=${serializeForScript(String(publicRuntime.kakao_js_key || ''))};window.GW_POST_BOOT=${serializeForScript({ editPostId: id, sharePostUrl: postUrl, sharePostTitle: titleText, sharePostSubtitle: subtitleText, editSeed: JSON.parse(editSeed), visibleTags })};</script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" integrity="sha384-eEu5CTj3qGvu9PdJuS+YlkNi7d2XxQROAFYOr59zgObtlcux1ae1Il3u7jvdCSWu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="/js/main.js?v=20261130042225"></script>
-  <script src="/js/site-chrome.js?v=20261130042225"></script>
-  <script src="/js/chatbot.js?v=20261130042225" defer></script>
-  <script src="/js/post-page.js?v=20261130042225"></script>
+  <script src="/js/main.js?v=20261130125329"></script>
+  <script src="/js/site-chrome.js?v=20261130125329"></script>
+  <script src="/js/chatbot.js?v=20261130125329" defer></script>
+  <script src="/js/post-page.js?v=20261130125329"></script>
 </body>
 </html>`;
 
