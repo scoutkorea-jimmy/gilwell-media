@@ -1,5 +1,5 @@
 /**
- * Admin · 공식 문서 (/documents) — 표지 업로드 + 원문·번역본 구글 드라이브 링크 등록, 수정, 삭제.
+ * Admin · 스카우트 문서 (/documents) — 표지 업로드 + 원문·번역본 구글 드라이브 링크 등록, 수정, 삭제.
  * API: /api/documents (GET 공개 / POST 등록), /api/documents/:id (PUT / DELETE). 권한 슬러그 documents.
  */
 (function () {
@@ -205,7 +205,7 @@
 
   form.addEventListener('submit', async function (event) {
     event.preventDefault();
-    if (!canWrite()) { toast('공식 문서 쓰기 권한이 없습니다.', 'error'); return; }
+    if (!canWrite()) { toast('스카우트 문서 쓰기 권한이 없습니다.', 'error'); return; }
     if (!checkCover()) return;
     if (!form.original_url.value.trim() && !form.translation_url.value.trim()) { toast('원문 또는 번역본 링크를 하나 이상 넣어 주세요.', 'error'); return; }
     var btn = document.getElementById('doc-upload-btn');

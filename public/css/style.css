@@ -5186,7 +5186,7 @@ footer a:hover { color: var(--on-accent); }
 }
 .static-page-foot::before { content: none; }
 
-/* ── /documents 스카우트 공식 문서 — 표지·문서명·PDF 내려받기 카드 ── */
+/* ── /documents 스카우트 문서 — 표지·문서명·PDF 내려받기 카드 ── */
 .doc-grid { list-style: none; padding: 0 !important; margin: 16px 0 0 !important; }
 .doc-card { margin: 0 !important; padding: 20px 0; border-top: 1px solid var(--gray-300); display: grid; grid-template-columns: 140px 1fr; gap: 20px; align-items: start; }
 .doc-grid { border-bottom: 1px solid var(--gray-300); }
@@ -5219,7 +5219,7 @@ footer a:hover { color: var(--on-accent); }
 .documents-page .static-page-callout p { margin: 0; font-size: var(--fs-small); }
 .documents-page .static-page-callout a { color: inherit; font-weight: 600; }
 @media (max-width: 480px) { .doc-card { grid-template-columns: 96px 1fr; gap: 14px; } }
-/* 공식 문서 검색 */
+/* 스카우트 문서 검색 */
 .doc-search { margin: 8px 0 8px; width: 100%; } /* 목록과 같은 폭으로 화면 너비를 따라간다 */
 .doc-search-label { display: block; font-size: var(--fs-small); font-weight: 600; color: var(--gray-700); margin-bottom: 6px; }
 .doc-search-box { display: flex; align-items: center; gap: 10px; padding: 0 16px; min-height: 48px; border-radius: 999px; background: var(--md-sys-color-surface-container, var(--gray-100)); color: var(--gray-700); }

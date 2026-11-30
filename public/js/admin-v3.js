@@ -1,6 +1,6 @@
 /**
  * Gilwell Media · Admin Console V3
- * Version: 03.166.00
+ * Version: 03.166.01
  *
  * Versioning:
  *   V3.aaa.bb
@@ -1487,7 +1487,7 @@
     'memorabilia-categories': '도감 분류 관리',
     'memorabilia-events': '행사 카탈로그',
     'memorabilia-comments': '도감 댓글 승인',
-    documents: '공식 문서',
+    documents: '스카우트 문서',
   };
 
   // Permission guard — prevents members from bypassing sidebar gating via URL

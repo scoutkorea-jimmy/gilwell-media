@@ -18,7 +18,7 @@
     'nav.resources_group': { ko: '스카우트 자료실', en: 'Scout Resources' },
     'nav.glossary': { ko: '용어집', en: 'Glossary' },
     'nav.memorabilia': { ko: '스카우트 기념품 도감', en: 'Scout Memorabilia' },
-    'nav.documents': { ko: '공식 문서', en: 'Official Documents' },
+    'nav.documents': { ko: '스카우트 문서', en: 'Scout Documents' },
     'hero.eyebrow': { ko: 'BP미디어 · bpmedia.net', en: 'BPmedia · bpmedia.net' },
     'hero.title': { ko: '스카우트 운동의 소식을\n기록합니다', en: 'Recording the\nScout Movement' },
     'hero.sub': { ko: '한국스카우트연맹과 세계스카우트연맹의 소식을 자발적인 봉사로 전합니다', en: 'Delivering Scout news through volunteer effort.' },

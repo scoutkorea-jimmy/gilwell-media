@@ -1,6 +1,30 @@
 {
   "items": [
   {
+    "version": "00.201.01",
+    "date": "2026-11-30",
+    "released_at": "2026-11-30 22:07:12 KST",
+    "summary": "새 메뉴 이름을 '공식 문서'에서 '스카우트 문서'로 바꿨습니다.",
+    "for_users": [
+      "상단 메뉴와 페이지 제목이 '스카우트 문서'로 표시됩니다. 주소와 기능은 그대로입니다."
+    ],
+    "for_developers": [
+      "nav.documents 라벨(site-structure.mjs·site-chrome.js·HTML 대체 메뉴), site-meta·Rust seo_descriptor 제목, documents.html 제목 변경. 사이트 버전 00.201.00 → 00.201.01."
+    ]
+  },
+  {
+    "version": "03.166.01",
+    "date": "2026-11-30",
+    "released_at": "2026-11-30 22:07:12 KST",
+    "summary": "관리자 메뉴 이름을 '스카우트 문서'로 바꿨습니다.",
+    "for_users": [
+      "자료 관리의 '공식 문서' 메뉴와 권한 이름이 '스카우트 문서'로 표시됩니다."
+    ],
+    "for_developers": [
+      "admin.html 패널·사이드바, ADMIN_MENUS 라벨, admin-v3.js 패널 라벨, KMS 0.1.4(rev 9) 변경. 권한 슬러그 documents 는 그대로. 관리자 버전 03.166.00 → 03.166.01."
+    ]
+  },
+  {
     "version": "00.201.00",
     "date": "2026-11-30",
     "released_at": "2026-11-30 21:59:42 KST",

@@ -1,5 +1,5 @@
 -- migration_078_scout_documents.sql
--- 공개 '공식 문서'(/documents) 목록. 표지 이미지는 R2(POST_IMAGES)에 두고 이 표에는 키만,
+-- 공개 '스카우트 문서'(/documents) 목록. 표지 이미지는 R2(POST_IMAGES)에 두고 이 표에는 키만,
 -- 문서 파일은 사이트에 올리지 않고 원문·번역본 구글 드라이브 링크만 둔다(둘 중 하나 이상).
 -- org: wosm(세계스카우트연맹) / apr(아시아태평양지역) / ksa(한국스카우트연맹)
 CREATE TABLE IF NOT EXISTS scout_documents (

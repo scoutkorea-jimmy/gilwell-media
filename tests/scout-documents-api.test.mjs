@@ -1,4 +1,4 @@
-// /api/documents — 공식 문서 등록(표지 + 드라이브 링크)·수정·삭제와 권한 게이트.
+// /api/documents — 스카우트 문서 등록(표지 + 드라이브 링크)·수정·삭제와 권한 게이트.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

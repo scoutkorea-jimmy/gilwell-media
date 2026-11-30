@@ -1,5 +1,5 @@
 /**
- * 공개 '공식 문서'(/documents) — 표지 이미지는 R2(POST_IMAGES)에 두고 /api/images/<key> 로 제공.
+ * 공개 '스카우트 문서'(/documents) — 표지 이미지는 R2(POST_IMAGES)에 두고 /api/images/<key> 로 제공.
  * 문서 파일은 사이트에 올리지 않고 원문·번역본 구글 드라이브 링크만 D1 scout_documents 에 저장한다.
  */
 import { buildImageRoute } from './image-storage.js';

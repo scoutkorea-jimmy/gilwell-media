@@ -85,7 +85,7 @@ const DEFAULT_SITE_META = {
       description: '패치·뱃지·메달·항건·우표·책자 등 한국과 세계의 스카우트 기념품을 한 곳에 모은 도감입니다. 국문·영문 어느 쪽으로도 검색할 수 있습니다.',
     },
     documents: {
-      title: '스카우트 공식 문서 · BP미디어',
+      title: '스카우트 문서 · BP미디어',
       description: '세계스카우트연맹·아시아태평양지역의 한국어 번역 문서와 한국스카우트연맹의 공개 자료를 원문 출처 링크로 한곳에 모았습니다.',
     },
     privacy: {
@@ -505,7 +505,7 @@ function getBreadcrumbLabel(pageKey) {
     people: '스카우트 인물',
     glossary: '스카우트 용어집',
     memorabilia: '스카우트 기념품 도감',
-    documents: '스카우트 공식 문서',
+    documents: '스카우트 문서',
     contributors: '도움을 주신 분들',
     search: '검색',
     editorial_policy: '편집 정책',
@@ -527,7 +527,7 @@ function getPageTopic(pageKey) {
     people: '스카우트 인물',
     glossary: '스카우트 용어집',
     memorabilia: '스카우트 기념품 도감',
-    documents: '스카우트 공식 문서',
+    documents: '스카우트 문서',
     contributors: '후원 및 기여자 소개',
     search: '사이트 검색 결과',
     editorial_policy: '편집 정책',

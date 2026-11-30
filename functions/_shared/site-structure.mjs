@@ -17,7 +17,7 @@ export const DEFAULT_NAV_LABELS = Object.freeze({
   'nav.wosm_members': { ko: '세계연맹 회원국 현황', en: 'WOSM Members Status' },
   'nav.glossary': { ko: '용어집', en: 'Glossary' },
   'nav.memorabilia': { ko: '스카우트 기념품 도감', en: 'Scout Memorabilia' },
-  'nav.documents': { ko: '공식 문서', en: 'Official Documents' },
+  'nav.documents': { ko: '스카우트 문서', en: 'Scout Documents' },
 });
 
 // 1차/2차 메뉴 구조 — 사이트 nav 의 단일 원본. site-chrome.js / fallback sync 가

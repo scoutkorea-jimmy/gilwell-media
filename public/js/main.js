@@ -6,9 +6,9 @@
   'use strict';
 
   const GW = window.GW = {};
-  GW.APP_VERSION = '00.201.00';
-  GW.ADMIN_VERSION = '03.166.00';
-  GW.ASSET_VERSION = '20261130125329';
+  GW.APP_VERSION = '00.201.01';
+  GW.ADMIN_VERSION = '03.166.01';
+  GW.ASSET_VERSION = '20261130130712';
   GW.PALETTE = {
     scoutingPurple: '#622599',
     canvasWhite: '#FFFFFF',
@@ -52,7 +52,7 @@
     wosm_members: '세계연맹 회원국',
     people: '스카우트 인물',
     glossary: '용어집',
-    documents: '공식 문서',
+    documents: '스카우트 문서',
     contributors: '기고자',
     search: '검색',
     ai_guide: 'AI 가이드',
@@ -68,7 +68,7 @@
     { key: 'nav.wosm_members', label: '세계연맹 회원국 현황' },
     { key: 'nav.people', label: '스카우트 인물' },
     { key: 'nav.glossary', label: '용어집' },
-    { key: 'nav.documents', label: '공식 문서' }
+    { key: 'nav.documents', label: '스카우트 문서' }
   ];
   GW.BOARD_COPY_PAGES = [
     { key: 'latest', label: '최신 소식', note: '/latest' },
