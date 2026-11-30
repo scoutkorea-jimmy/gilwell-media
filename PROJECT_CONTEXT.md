@@ -184,16 +184,11 @@ Owner approved commit/push/deploy. Public commit202191a5 pushed to main; standar
 - 검증: Rust340/340, workerd/격리D1 3/3, 관리자 포커스 브라우저4/4, 메타데이터·노출경계·공개SSR. 표준 공개 기사 감사588건/오류0. snapshot20261108T135744Z-3a3e4cc2 저장.
 - 원래 체크아웃을 배포 커밋으로 동기화하고 기존 미배포 제보 문구28파일을 보존. 별도 문서·PDF 자료실은 배포하지 않음. 실제 네이티브 브라우저 확인은 사용자 동시 조작으로 중단됐으며 라이브HTTP와 로컬Chrome 검증을 구분한다.
 
-## 2026-11-30 — 잼버리 메뉴 비활성화·공식 문서 페이지 (로컬 완료·미배포)
+## 2026-11-30 — 잼버리 메뉴 비활성화·스카우트 문서 (배포 완료)
 
-- 요청: 공개 메뉴에서 '제16회 한국잼버리' 제거(페이지는 유지), 상위 메뉴 '공식 문서'(/documents) 신설. 오너가 관리자에서 표지·PDF를 직접 올리는 방식 선택, 기관별 구분.
-- 잼버리: NAV_STRUCTURE·NAV_ITEMS·HTML/SSR/Rust 셸 대체 메뉴에서 링크만 제거. /jamboree16 페이지·sitemap·메타 유지.
-- 공식 문서: D1 scout_documents(db/migration_078_scout_documents.sql), API /api/documents(GET 공개, POST 업로드)·/api/documents/:id(PUT, DELETE), 권한 슬러그 documents, 관리자 패널 js/admin-documents.js. 파일은 R2 POST_IMAGES(document-*), /api/images/ 로 제공. 카드: 표지 | 원문명(영어)·국문 제목·설명 300자 이내·PDF 내려받기 버튼.
-- 검증: Rust·계약 테스트(test:rust, 신규 scout-documents-api 포함) 통과, 로컬 wrangler + 로컬 D1/R2 시험 데이터로 데스크톱·모바일 화면 확인, 메뉴 스모크 1/1. 관리자 패널 화면은 로그인 미수행으로 미확인(API는 테스트로 확인). 로컬 sitemap.xml 503은 미해결 미확인.
-- emilkowalski/skills 전역 설치(~/.claude/skills, MIT, 마크다운만) 후 emil-design-eng·break-ui 기준 개선: PDF 버튼 눌림 반응·파일 크기 표시, 표지 클릭 시 PDF, 깨진 표지 빈 자리 처리, 목록 1회 페이드(동작 줄이기 존중), 관리자 업로드 진행률·표지 미리보기·브라우저 사전 검사, 서버는 PDF를 메모리 복사 없이 R2로 전달. 320px 최악 데이터에서 가로 넘침 없음 확인.
-- 오너 요청으로 PDF 업로드 제거 → 번역본·원문 구글 드라이브 링크 2개(https, 하나 이상)로 변경. 표지만 R2 업로드. 공개 카드 버튼 '번역본 다운로드'(채움)·'원문 다운로드'(테두리), 새 창.
-- 로컬 관리자 로그인: 로컬 전용 .dev.vars(git 제외) 생성, 로컬 D1에 admin_users·admin_login_attempts·누락 열 추가. 운영 무관.
-- 로컬 샘플 문서·표지·스크린샷 삭제. '번역 요청하기' 양식+관리자 접수함 추가(테스트 6건 포함, 전체 348 통과). 운영 개인정보 처리방침(DB 저장본)에는 '번역 요청' 행을 배포 때 관리자 화면에서 추가해야 함.
-- 세계연맹 문서 6건(헌장 2건 제외) 등록 데이터 work/documents-seed(표지·insert.sql). 상단 메뉴 7개 간격: m3-site.css .nav-grouped 항목을 flex:1 1 auto + min-width:max-content 로 바꿔 글자 사이 간격 균등(901~1920·768px 확인). 버전 00.201.00/03.166.00·changelog 준비, verify_release_metadata 통과. 오너 배포 보류 중(승인 시 P0 #53 해결 처리·운영 처리방침에 도감 댓글 행 추가 포함).
-- 공식 문서 검색(제목·원문명·설명, 띄어쓰기·대소문자 무시, 없으면 번역 요청으로 이어 문서명 자동 입력). 스킬 설치: dylantarre/animation-principles 132개(전역, MIT, md만). 공개 사이트 모션 정리(changelog 00.201.00 개발자 항목 참고). 로컬 smoke 2건 실패는 로컬 DB 기사 부족(post/6 없음) 때문으로 운영 데이터 기준 테스트라 미확인.
-- 배포 시: 운영 D1에 migration_078 먼저 적용 → 버전·changelog → 표준 배포. KMS 운영본(D1) 0.1.4 반영, 운영 개인정보 처리방침 '번역 요청' 행 반영 필요. 커밋·푸시·배포 안 함.
+- 배포: 00.201.00(411af61b) → 00.201.01(3d2f3f9f, '스카우트 문서'로 이름 변경) → 00.201.02(7d6fde92, 카드 글 분량 1/2/4줄). Admin 03.166.01. 라이브 VERSION 00.201.02, 공개 기사 감사 652건 오류 0, 스냅샷 20261130T132748Z-7d6fde92.
+- 운영 DB: migration_078(scout_documents·scout_document_requests) 적용, 세계연맹 문서 6건 등록(헌장 2건 제외, 표지 R2 document-*.jpg, 데이터 work/documents-seed), KMS rev 7→9(0.1.4, settings_history 보관), 개인정보 처리방침 저장본에 번역 요청·도감 댓글 행·제보 문구·개정일 2026-11-30 반영(이전 본문 settings_history), P0 #53 resolved(열린 P0 0건).
+- 기능: 상위 메뉴 '스카우트 문서'(/documents), 검색(없으면 번역 요청으로 연결), 관리자 등록(표지+번역본/원문 드라이브 링크), 번역 요청 접수함(IP 미저장, 완료·반려 시 연락처 삭제), 잼버리 메뉴만 제거(페이지 유지), 메뉴 간격 균등, 사이트 모션 정리, 제보 문구 변경.
+- 보안 검토 2회: 신규 API 권한·SQL 바인딩·XSS·링크 스킴·업로드 형식·CSRF 확인, 기준 이상 발견 없음.
+- 주의: CSS만 바꿔도 sync_versions.sh 로 ASSET_VERSION 을 새로 발급해야 브라우저 캐시가 끊긴다(메뉴 간격 수정 때 실제로 예전 CSS가 보였음). 배포 중에는 public/ 을 수정하지 않는다.
+- 로컬 전용: .dev.vars(git 제외, 시험용 관리자 값), 로컬 D1에 admin_users 등 일부 표 보강. 로컬 smoke 2건은 로컬 기사 부족으로 실패(운영 데이터 기준 테스트).
