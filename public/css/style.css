@@ -2340,10 +2340,11 @@ body[data-home-bootstrap] .lang-btn:hover {
 /* ── 3-column: Korea / APR / WOSM ── */
 .home-3col {
   display:               grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap:                   var(--home-grid-gap, 24px);
   margin-bottom:         var(--home-block-bottom, 36px);
 }
+.home-3col > div { min-width: 0; }
 
 .home-col-header {
   display:       flex;
