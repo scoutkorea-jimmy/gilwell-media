@@ -1,6 +1,23 @@
 {
   "items": [
   {
+    "version": "00.202.00",
+    "date": "2026-12-08",
+    "released_at": "2026-12-08 23:50:00 KST",
+    "summary": "연말 시즌(12/1~12/26) 동안 사이트에 눈이 내리고, 홈 화면의 카드·버튼·칩 위에 눈이 소복이 쌓이도록 했습니다.",
+    "for_users": [
+      "12월 1일부터 26일까지 사이트에 눈이 천천히 내립니다. 27일부터는 자동으로 사라집니다.",
+      "홈 화면에서는 내리는 눈이 주요 기사·메인 스토리·소식 카드와 '기사 읽기' 버튼, 분류 칩 위에 실제로 내려앉아 시간이 지나며 쌓입니다.",
+      "기사 본문 페이지에서는 읽기를 방해하지 않도록 눈이 내리지 않고, 기기에서 '동작 줄이기'를 켠 분께도 보이지 않습니다."
+    ],
+    "for_developers": [
+      "public/js/main.js 끝에 독립 IIFE 추가: 12/1~12/26 만 동작, /admin·/dreampath·/kms·/post·/feature 및 prefers-reduced-motion 제외. pointer-events:none 고정 캔버스 1장(z-index 30)에만 그려 레이아웃·기존 CSS(::after 아이콘 등)에 영향 없음.",
+      "홈 쌓임: CARD_SEL(.site-hero-slider, .home-lead-card, .home-rail-card, .home-memo-card) + 버튼(.site-hero-cta, .home-subscribe-btn, .home-section-more, .hero-pause-btn) + 칩(.category-tag, .post-kicker, .home-lead-kicker). 배경·테두리가 투명한 요소는 제외(solid). 0.8초마다 대상 재수집.",
+      "요소별 2px 높이맵(WeakMap)에 눈송이 착지·고운 눈 퇴적을 가우시안으로 쌓고, 위치별 한계 높이(4개 사인 합, 요소별 무작위 위상)로 평평해지지 않게 함. 바닥은 computed border-radius 곡선을 따라감(baseAt). 최대 높이 카드 17px · 버튼 9px · 칩 6px.",
+      "검증: 1280px 2x 에서 60초 누적 후 화면 확인, 페이지 오류 0, 60fps(최악 프레임 18ms). 사이트 버전 00.201.03 → 00.202.00."
+    ]
+  },
+  {
     "version": "00.201.03",
     "date": "2026-12-08",
     "released_at": "2026-12-08 23:05:00 KST",

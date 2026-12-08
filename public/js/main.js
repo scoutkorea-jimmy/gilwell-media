@@ -6,9 +6,9 @@
   'use strict';
 
   const GW = window.GW = {};
-  GW.APP_VERSION = '00.201.03';
+  GW.APP_VERSION = '00.202.00';
   GW.ADMIN_VERSION = '03.166.01';
-  GW.ASSET_VERSION = '20261208140148';
+  GW.ASSET_VERSION = '20261208144402';
   GW.PALETTE = {
     scoutingPurple: '#622599',
     canvasWhite: '#FFFFFF',
@@ -2473,4 +2473,189 @@
     ImageTool.prototype.validate = function (data) { return !!data.url; };
     return ImageTool;
   };
+})();
+
+/* 겨울 눈 — 12/1~12/26 에만 자동 표시. 내리는 눈 + (홈) 카드·버튼 윗면에 실제로 쌓이는 눈.
+ * 캔버스 한 장(pointer-events:none)에만 그리므로 레이아웃·클릭·기존 CSS 에 영향이 없다.
+ * 기사(/post, /feature)·관리자 계열·모션 줄이기 사용자는 제외. 끄려면 이 블록을 지운다. */
+(function () {
+  'use strict';
+  var now = new Date();
+  if (!(now.getMonth() === 11 && now.getDate() >= 1 && now.getDate() <= 26)) return; // 시즌
+  if (/^\/(admin|dreampath|kms|post|feature)/.test(location.pathname)) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var HOME = /^\/(index\.html)?$/.test(location.pathname);
+  var CARD_SEL = '.site-hero-slider, .home-lead-card, .home-rail-card, .home-memo-card';
+  var PILE_SEL = CARD_SEL + ', '                                                           // 카드
+    + '.site-hero-cta, .home-subscribe-btn, .home-section-more, .hero-pause-btn, '          // 버튼
+    + '.category-tag, .post-kicker, .home-lead-kicker';                                   // 칩
+  var BIN = 2;                 // 쌓인 눈 높이 해상도(px)
+  var piles = new WeakMap();   // element -> { h: Float32Array, max, edge, rl, rr }
+  var radii = new WeakMap();   // element -> [왼쪽 위, 오른쪽 위] 모서리 반지름(px)
+
+  function shown(el) {
+    for (var e = el; e && e !== document.body; e = e.parentElement) {
+      var cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.5) return false;
+    }
+    return true;
+  }
+
+  function solid(el) { // 배경·테두리가 보이는 버튼·칩에만 쌓는다(투명 버튼 위 눈은 허공에 뜬다)
+    if (el.matches(CARD_SEL)) return true;
+    var cs = getComputedStyle(el), a = function (c) { var m = c.match(/[\d.]+/g); return !m ? 0 : m.length > 3 ? +m[3] : 1; };
+    return a(cs.backgroundColor) > 0.05 || cs.backgroundImage !== 'none'
+      || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && a(cs.borderTopColor) > 0.05);
+  }
+
+  function pileOf(el, r) {
+    var n = Math.max(3, Math.round(r.width / BIN) + 1), p = piles.get(el), i;
+    if (!p) { // 요소마다 고유한 눈더미 모양(위상)을 정해 둔다
+      p = { h: new Float32Array(n), ph: [Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28] };
+      piles.set(el, p);
+    }
+    else if (p.h.length !== n) { // 폭이 바뀌면 높이를 늘이거나 줄여 옮긴다
+      var o = p.h, nh = new Float32Array(n);
+      for (i = 0; i < n; i++) nh[i] = o[Math.round(i * (o.length - 1) / (n - 1))];
+      p.h = nh;
+    }
+    var big = r.width > 160 && r.height > 80;
+    var mx = big ? 17 : r.height >= 36 ? 9 : 6;     // 가장 높은 둔덕: 카드 17px · 버튼 9px · 칩 6px
+    var rd = radii.get(el) || [0, 0], lim = Math.min(r.height, r.width) / 2;
+    p.rl = Math.min(rd[0], lim); p.rr = Math.min(rd[1], lim);        // 999px 알약 모양은 높이의 절반으로
+    p.edge = Math.max(4, Math.max(p.rl, p.rr) * 0.9);
+    if (!p.cap || p.cap.length !== n || p.mx !== mx) { // 다 쌓여도 평평해지지 않도록 위치마다 한계 높이가 다르다
+      p.mx = mx; p.cap = new Float32Array(n);
+      var k = big ? 1 : 0.45;                       // 작은 버튼·칩은 둔덕 간격도 촘촘하게
+      for (i = 0; i < n; i++) {
+        var x = i * BIN, dx = Math.min(x, (n - 1 - i) * BIN), t = Math.min(1, dx / p.edge);
+        var wave = 0.45 * Math.sin(x / (23 * k) + p.ph[0]) + 0.3 * Math.sin(x / (11 * k) + p.ph[1])
+          + 0.17 * Math.sin(x / (5 * k) + p.ph[2]) + 0.08 * Math.sin(x / (2.4 * k) + p.ph[3]);    // -1~1, 둔덕 간격 약 140px
+        p.cap[i] = mx * (0.28 + 0.72 * (0.5 + 0.5 * wave)) * (0.4 + 0.6 * t * (2 - t)); // 낮은 곳은 28%, 모서리도 40% 는 덮는다
+      }
+    }
+    return p;
+  }
+
+  function capAt(p, i) { return p.cap[i]; } // pileOf 에서 계산한 위치별 한계 높이
+
+  function baseAt(r, p, dx) { // 요소 윗면의 실제 높이 — 둥근 모서리에서는 곡선을 따라 내려간다
+    var d, ex = r.width - dx;
+    if (dx < p.rl) { d = p.rl - dx; return r.top + p.rl - Math.sqrt(Math.max(0, p.rl * p.rl - d * d)); }
+    if (ex < p.rr) { d = p.rr - ex; return r.top + p.rr - Math.sqrt(Math.max(0, p.rr * p.rr - d * d)); }
+    return r.top;
+  }
+
+  function deposit(p, x, amt) {
+    var n = p.h.length, c0 = x / BIN, s = 5 / BIN;
+    var a = Math.max(0, Math.floor(c0 - 3 * s)), b = Math.min(n - 1, Math.ceil(c0 + 3 * s));
+    for (var i = a; i <= b; i++) {
+      var d = (i - c0) / s;
+      p.h[i] = Math.min(capAt(p, i), p.h[i] + amt * Math.exp(-d * d / 2));
+    }
+  }
+
+  function start() {
+    var c = document.createElement('canvas');
+    c.setAttribute('aria-hidden', 'true');
+    c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30';
+    document.body.appendChild(c);
+    var ctx = c.getContext('2d'), w = 0, h = 0, flakes = [], raf = 0, targets = [], slider = null, refreshedAt = -1e9;
+
+    function mk(anywhere) {
+      var y = anywhere ? Math.random() * h : -8;
+      return { x: Math.random() * w, y: y, py: y, r: 1.4 + Math.random() * 2.2,
+        v: 0.35 + Math.random() * 0.7, p: Math.random() * 6.28, s: 0.4 + Math.random() * 0.8 };
+    }
+    function resize() {
+      var dpr = window.devicePixelRatio || 1;
+      w = innerWidth; h = innerHeight;
+      c.width = w * dpr; c.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = w < 700 ? 22 : 45;
+      while (flakes.length < n) flakes.push(mk(true));
+      flakes.length = n;
+    }
+    function refresh(t) { // 홈 카드는 API 로 늦게 그려지므로 0.8초마다 다시 찾는다
+      if (!HOME || t - refreshedAt < 800) return;
+      refreshedAt = t;
+      slider = document.querySelector('.site-hero-slider');
+      targets = Array.prototype.filter.call(document.querySelectorAll(PILE_SEL), function (el) {
+        if (!shown(el) || !solid(el)) return false;
+        var cs = getComputedStyle(el);
+        radii.set(el, [parseFloat(cs.borderTopLeftRadius) || 0, parseFloat(cs.borderTopRightRadius) || 0]);
+        return true;
+      });
+    }
+    function surfAt(r, p, i) { return baseAt(r, p, i * BIN) - p.h[i]; }
+    function trace(r, p) {
+      var n = p.h.length, L = r.left, i, x;
+      ctx.moveTo(L, surfAt(r, p, 0));
+      for (i = 1; i < n - 1; i++) {
+        x = L + i * BIN;
+        ctx.quadraticCurveTo(x, surfAt(r, p, i), x + BIN / 2, (surfAt(r, p, i) + surfAt(r, p, i + 1)) / 2);
+      }
+      ctx.lineTo(L + (n - 1) * BIN, surfAt(r, p, n - 1));
+    }
+    function drawPile(r, p) {
+      var peak = 0, n = p.h.length, i;
+      for (i = 0; i < n; i++) if (p.h[i] > peak) peak = p.h[i];
+      if (peak < 0.6) return;
+      ctx.beginPath();
+      trace(r, p);
+      for (i = n - 1; i >= 0; i--) ctx.lineTo(r.left + i * BIN, baseAt(r, p, i * BIN) + 1.5); // 바닥은 윗면 곡선을 따라
+      ctx.closePath();
+      var g = ctx.createLinearGradient(0, r.top - peak, 0, r.top + Math.max(p.rl, p.rr, 2));
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#f7f9fc'); g.addColorStop(1, '#dfe5ee');
+      ctx.save();                                  // 선 없이 그림자·그늘만으로 흰 배경에서도 형태가 보이게
+      ctx.shadowColor = 'rgba(40,55,95,.26)'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 1;
+      ctx.fillStyle = g; ctx.fill();
+      ctx.restore();
+    }
+    function tick(t) {
+      refresh(t || 0);
+      ctx.clearRect(0, 0, w, h);
+      var vis = [], i, j, k, r, p;
+      for (i = 0; i < targets.length; i++) {
+        var el = targets[i];
+        r = el.getBoundingClientRect();
+        if (r.width < 24) continue;
+        if (slider && el !== slider && slider.contains(el)) {
+          var sr = slider.getBoundingClientRect();
+          if (r.left < sr.left - 1 || r.right > sr.right + 1) continue; // 넘겨진 슬라이드의 버튼
+        }
+        p = pileOf(el, r);
+        if (Math.random() < r.width / 500) deposit(p, Math.random() * r.width, 0.22); // 고운 눈이 꾸준히 쌓임
+        if (r.bottom > -20 && r.top < h + 20) vis.push([r, p]);
+      }
+      for (k = 0; k < vis.length; k++) drawPile(vis[k][0], vis[k][1]);
+      for (i = 0; i < flakes.length; i++) {
+        var f = flakes[i], landed = false;
+        f.py = f.y; f.y += f.v; f.p += 0.01 * f.s; f.x += Math.sin(f.p) * 0.4;
+        for (j = 0; j < vis.length && !landed; j++) {
+          r = vis[j][0]; p = vis[j][1];
+          if (f.x < r.left || f.x > r.right) continue;
+          var bi = Math.min(p.h.length - 1, Math.max(0, Math.round((f.x - r.left) / BIN)));
+          var surf = baseAt(r, p, bi * BIN) - p.h[bi];
+          if (f.y + f.r >= surf && f.py + f.r < surf + 2) { deposit(p, f.x - r.left, f.r * 0.9); landed = true; }
+        }
+        if (landed || f.y > h + 8) { flakes[i] = f = mk(false); }
+        var fg = ctx.createRadialGradient(f.x - f.r * 0.3, f.y - f.r * 0.3, 0, f.x, f.y, f.r + 1);
+        fg.addColorStop(0, '#ffffff'); fg.addColorStop(0.6, 'rgba(255,255,255,.95)'); fg.addColorStop(1, 'rgba(175,188,210,.55)');
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r + 1, 0, 6.2832);
+        ctx.fillStyle = fg; ctx.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    document.addEventListener('visibilitychange', function () {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) raf = requestAnimationFrame(tick);
+    });
+    addEventListener('resize', resize);
+    resize(); raf = requestAnimationFrame(tick);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
 })();
