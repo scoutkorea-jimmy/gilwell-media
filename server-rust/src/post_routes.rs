@@ -2054,7 +2054,7 @@ pub async fn home_sections(req: &mut Request, env: &Env) -> Result<Response> {
     let options = |category: Option<&str>| HomeOptions {
         category: category.map(str::to_owned),
         featured: false,
-        limit: 4,
+        limit: if category.is_none() { 5 } else { 4 },
         columns: input.columns.clone(),
         public_date_expr: input.public_date_expr.clone(),
         card: true,

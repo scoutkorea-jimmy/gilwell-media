@@ -76,7 +76,7 @@ export async function onRequestGet(context) {
     const getSection = async (key) => {
       sectionsPromise ||= loadHomeSections(context, origin).catch(() => null);
       const sections = await sectionsPromise;
-      if (!sections) return loadPostList(context, origin, key === 'latest' ? {} : {category: key});
+      if (!sections) return loadPostList(context, origin, key === 'latest' ? {limit: 5} : {category: key});
       if (!Array.isArray(sections[key])) throw new Error('Rust home section query failed: ' + key);
       return sections[key];
     };

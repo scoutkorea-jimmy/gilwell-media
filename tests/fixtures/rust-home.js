@@ -150,7 +150,7 @@ export async function onRequestGet(context) {
       }),
       resolveSection('hero', () => loadHero(env, origin), { posts: [], interval_ms: 3000 }),
       resolveSection('lead', () => loadHomeLead(env, origin), { post: null, media: DEFAULT_HOME_LEAD_MEDIA }),
-      resolveSection('latest', () => loadLatestPosts(env, origin, 4), []),
+      resolveSection('latest', () => loadLatestPosts(env, origin, 5), []),
       // 추천·인기는 서로를 알아야 하므로(인기가 추천과 중복 제거) 함께 계산한다.
       resolveSection('popular', () => loadRails(env, origin).then((r) => r.popular), []),
       resolveSection('picks', () => loadRails(env, origin).then((r) => r.picks), []),

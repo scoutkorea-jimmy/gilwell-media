@@ -245,7 +245,7 @@ async function loadHomeSsrContent(env, origin, navLabelsPromise) {
     const [navLabels, leadData, latestPosts, popularPosts, picksPosts, koreaPosts, aprPosts, wosmPosts, peoplePosts, footerAnalytics] = await Promise.all([
       navLabelsPromise,
       loadHomeLead(env, origin).catch(() => ({ post: null })),
-      loadLatestPosts(env, origin, 4).catch(() => []),
+      loadLatestPosts(env, origin, 5).catch(() => []),
       // 추천·인기는 /api/home 과 같은 기준을 써야 초기 페인트 후 목록이 바뀌지 않는다.
       railsPromise.then((r) => r.popular).catch(() => []),
       railsPromise.then((r) => r.picks).catch(() => []),
@@ -267,7 +267,7 @@ async function loadHomeSsrContent(env, origin, navLabelsPromise) {
       footer: footerAnalytics,
     };
     if (hasMeaningfulHomeSsrPayload(payload)) return payload;
-    const emergencyPosts = latestPosts.length ? latestPosts : await loadLatestPosts(env, origin, 4).catch(() => []);
+    const emergencyPosts = latestPosts.length ? latestPosts : await loadLatestPosts(env, origin, 5).catch(() => []);
     return buildEmergencyHomeSsrPayload(emergencyPosts, navLabels);
   } catch (err) {
     console.error('[home-ssr] failed to build fallback:', err);
@@ -296,7 +296,7 @@ export async function renderHomeParts(env, navLabels, data, run = queryRust) {
     const html = (rows,options={}) => renderMiniList(rows,navLabels,options).toWellFormed();
     return {
       lead:renderHomeLeadStory(post,navLabels).toWellFormed(),
-      latest:html(latest.slice(0,4)),popular:html((popular.length ? popular : latest).slice(0,4)),picks:html(picks.slice(0,4)),
+      latest:html(latest.slice(0,5)),popular:html((popular.length ? popular : latest).slice(0,4)),picks:html(picks.slice(0,4)),
       korea:html(korea.slice(0,4),{hideCategoryChip:true}),apr:html(apr.slice(0,4),{hideCategoryChip:true}),
       wosm:html(wosm.slice(0,4),{hideCategoryChip:true}),people:html(people.slice(0,4),{hideCategoryChip:true}),
       heroPreloadUrl:post && post.image_url && !post.image_is_placeholder ? String(post.image_url) : '',
@@ -462,7 +462,7 @@ function hasMeaningfulHomeSsrPayload(payload) {
 }
 
 function buildEmergencyHomeSsrPayload(posts, navLabels) {
-  const safePosts = Array.isArray(posts) ? posts.slice(0, 4) : [];
+  const safePosts = Array.isArray(posts) ? posts.slice(0, 5) : [];
   const latestHtml = renderMiniList(safePosts, navLabels, {});
   const emptyHtml = '<div class="mini-empty">게시글을 준비 중입니다</div>';
   return {

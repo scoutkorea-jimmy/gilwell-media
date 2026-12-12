@@ -952,7 +952,7 @@ input[type='radio'] {
 .home-rail-card .mini-item {
   min-width: 0;
   margin: 0 !important;
-  padding: clamp(12px, 1.25vw, 16px) !important;
+  padding: 12px 0 !important;
   transition: background-color var(--md-sys-motion-spring-fast-effects);
 }
 
@@ -962,9 +962,29 @@ input[type='radio'] {
   }
 }
 
+/* 카드 자체를 이미지의 기준으로 삼아 텍스트와 태그가 높이를 결정하게 한다. */
 .home-rail-card .mini-item-row {
+  --mini-photo-width: clamp(80px, 29%, 144px);
+  position: static;
+  width: 100%;
+  box-sizing: border-box;
   margin-top: 0 !important;
-  align-items: flex-start;
+  padding-inline: clamp(12px, 1.25vw, 16px);
+}
+.home-rail-card .mini-item-row:has(> .mini-thumb) {
+  padding-inline-end: calc(var(--mini-photo-width) + 12px);
+}
+.home-rail-card .mini-thumb {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--mini-photo-width);
+  height: 100%;
+  border: 0;
+  border-radius: 0 calc(var(--md-sys-shape-medium) - 1px) calc(var(--md-sys-shape-medium) - 1px) 0;
+}
+.home-rail-card .mini-thumb.is-placeholder { padding: 12px; }
+.home-rail-card .mini-item-labels[data-tags-open] {
+  max-height: none !important;
 }
 
 .home-rail-card .mini-item-labels {
@@ -1008,11 +1028,6 @@ input[type='radio'] {
  * 위계: 메인·최신·인기·에디터 추천은 M3 filled card(강조), 분류별 네 열은
  * outlined card(보조)로 한 단계 낮춘다. 제목도 18px → 16px(title-medium)로 줄인다.
  */
-.home-3col .home-rail-card {
-  background: var(--md-sys-color-surface) !important;
-  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant) !important;
-}
-
 .home-3col .home-rail-card .mini-item h4 {
   min-height: 3em !important;
   font-size: var(--md-sys-typescale-title-medium) !important;
@@ -3737,7 +3752,7 @@ html body .mobile-nav-sublink.active {
 
 .post-page-main .post-related-posts {
   margin: 32px 0 0;
-  padding-top: 8px;
+  padding-top: 16px;
   border-top: 2px solid var(--md-sys-color-primary);
 }
 
@@ -3756,6 +3771,12 @@ html body .mobile-nav-sublink.active {
   scroll-margin-top: 10rem;
 }
 
+.post-related-posts .post-related-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
 .post-related-posts .post-related-list li {
   border: 0;
   margin: 0;
@@ -3765,8 +3786,8 @@ html body .mobile-nav-sublink.active {
 .post-related-posts .post-related-list a {
   display: grid;
   justify-content: stretch;
-  gap: 4px;
-  padding: 14px 16px;
+  gap: 2px;
+  padding: 10px 16px;
   min-height: 48px;
 }
 
@@ -4212,6 +4233,10 @@ body:has(.cover-viewer[open]) { overflow: hidden; }
   border: 1px solid transparent;
   color: var(--md-sys-color-on-primary);
   font-weight: var(--weight-heading);
+}
+@media (width < 1280px) {
+  #latest-list > .mini-item:nth-child(n+5),
+  #latest-list > .news-skeleton > span:nth-child(n+5) { display: none; }
 }
 @media (max-width: 900px) {
   #latest-list > .mini-item:nth-child(n+4),

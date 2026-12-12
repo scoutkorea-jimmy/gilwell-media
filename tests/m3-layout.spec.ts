@@ -91,12 +91,25 @@ test('홈의 메인 카드와 최신 기사별 카드는 정렬과 색 위계를
   expect(Math.abs(edges[0] - edges[1])).toBeLessThanOrEqual(1);
 });
 
-for (const width of [320, 390, 820, 900, 901, 1440]) {
+for (const width of [320, 390, 820, 900, 901, 1279, 1280, 1440, 2560]) {
   test(`홈 최신 소식 수, 티커와 제목·본문·날짜 위계 (${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     const rail = page.locator('.home-priority-latest');
-    await expect(rail.locator('#latest-list .mini-item:visible')).toHaveCount(width > 900 ? 4 : 3);
+    await expect(rail.locator('#latest-list .mini-item:visible')).toHaveCount(width >= 1280 ? 5 : width > 900 ? 4 : 3);
+    await expect(rail.locator('.mini-item-overlay').first()).toBeAttached();
+    await expect(rail.locator('.category-tag').first()).toBeVisible();
+    await expect(page.locator('.home-3col .mini-item-labels .category-tag')).toHaveCount(0);
+    const thumbs = page.locator('.home-rail-card .mini-thumb:visible');
+    await expect(thumbs.first()).toBeVisible();
+    const misaligned = await thumbs.evaluateAll(images => images.filter(image => {
+      const card = image.closest('article')!;
+      const box = card.getBoundingClientRect();
+      const img = image.getBoundingClientRect();
+      return Math.abs(img.top - box.top - card.clientTop) > 1 ||
+        Math.abs(box.bottom - img.bottom - card.clientTop) > 1 || Math.abs(img.right - box.right + card.clientLeft) > 1;
+    }).length);
+    expect(misaligned).toBe(0);
     await expect(rail.locator('a[href="/rss.xml"], a[href="/search"]')).toHaveCount(0);
     await expect(rail.locator('.mini-item-link').first()).toHaveCSS('font-weight', '700');
     await expect(rail.locator('.post-date').first()).toHaveCSS('font-weight', '300');
@@ -418,6 +431,9 @@ test('홈 섹션은 같은 축에 정렬되고 기사 본문은 넓은 화면에
       expect(box!.x, selector).toBe(frame!.x);
       expect(box!.width, selector).toBe(frame!.width);
     }
+    const related = page.locator('.post-related-posts .post-related-list');
+    await expect(related).toHaveCSS('row-gap', '12px');
+    await expect(related.locator('a').first()).toHaveCSS('padding-top', '10px');
     const paragraph = await page.locator('.post-page-body > p:not(.post-image-caption)').first().boundingBox();
     expect(paragraph!.width).toBe(pageWidth);
     const spacing = await page.locator('.post-page-body').evaluate(el => {

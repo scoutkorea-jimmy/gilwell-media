@@ -235,14 +235,14 @@ test('Rust home SSR selects lead fallback, preload and popular fallback',async()
   const f=fixture();
   try {
     const nav={};
-    const posts=Array.from({length:5},(_,i)=>({id:i+1,title:'기사 '+i,category:'korea',content:'본문',image_url:'https://example.invalid/'+i}));
+    const posts=Array.from({length:7},(_,i)=>({id:i+1,title:'기사 '+i,category:'korea',content:'본문',image_url:'https://example.invalid/'+i}));
     const sections={latest:miniInput(posts,nav,{}),popular:[],picks:miniInput(posts.slice(2),nav,{})};
     const categoryLabels=Object.fromEntries(['korea','apr','wosm','people'].map(key=>[key,String(getNavLabel(nav,key,'ko') || '')]));
     const candidates=[null,leadInput(posts[2],nav),leadInput(posts[0],nav)];
     const response=await queryRust({env:f.env,request:{url:'https://synthetic.invalid/'}},'home-ssr-minis',{sections,categoryLabels,leadCandidates:candidates});
     assert.equal(response.status,200);
     const output=await response.json();
-    assert.equal(output.latest,renderMiniList(posts.slice(0,4),nav,{}));
+    assert.equal(output.latest,renderMiniList(posts.slice(0,5),nav,{}));
     assert.equal(output.popular,renderMiniList(posts.slice(0,4),nav,{}));
     assert.equal(output.picks,renderMiniList(posts.slice(2,6),nav,{}));
     assert.equal(output.lead,renderHomeLeadStory(posts[2],nav));
@@ -254,7 +254,7 @@ test('home SSR preserves loaded articles when Rust rendering fails',async()=>{
   const f=fixture();
   try {
     const post={id:1,title:'<합성 기사>',category:'korea',tag:'나,가',image_url:'https://example.invalid/image',content:'가'.repeat(218)+'😀끝',created_at:'2026-01-01T15:30:00Z'};
-    const data={lead:null,latest:[post],popular:[],picks:[post],korea:[post],apr:[],wosm:[],people:[]};
+    const data={lead:null,latest:Array.from({length:7},(_,i)=>({...post,id:i+1})),popular:[],picks:[post],korea:[post],apr:[],wosm:[],people:[]};
     const normal=await renderHomeParts(f.env,{},data);
     for (const fail of [async()=>new Response('',{status:500}),async()=>{throw new Error('synthetic failure')},async()=>new Response('{}',{status:200})]) {
       const fallback=await renderHomeParts(f.env,{},data,fail);

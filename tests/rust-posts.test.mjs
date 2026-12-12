@@ -521,7 +521,7 @@ test('Rust home sections match legacy output, hero settings and section fallback
       const after=await invoke(actualHome,rust,'','/api/home');
       assert.deepEqual(after,before,JSON.stringify(options));
       assert.equal(after.status,200);
-      assert.equal(after.body.latest.posts.length,4);
+      assert.equal(after.body.latest.posts.length,5);
       if (options.failHome) {
         assert.equal(after.body.issues.korea,true);
         assert.deepEqual(after.body.columns.korea.posts,[]);
