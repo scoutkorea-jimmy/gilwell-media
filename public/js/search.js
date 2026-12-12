@@ -51,6 +51,7 @@
             '<span class="category-tag ' + cat.tagClass + '">' + cat.label + '</span>' +
             '<h2>' + GW.escapeHtml(post.title) + '</h2>' +
             (post.subtitle ? '<p class="result-sub">' + GW.escapeHtml(post.subtitle) + '</p>' : '') +
+            (post.match_excerpt ? '<p class="result-sub">본문 일치 · ' + GW.escapeHtml(post.match_excerpt) + '</p>' : '') +
             '<div class="search-result-meta">' +
               GW.renderPostDateLabel(post) +
               (post.author ? ' &nbsp;·&nbsp; ' + GW.escapeHtml(post.author) : '') +
@@ -97,12 +98,14 @@
       return;
     }
 
+    var reading = GW.rememberArticleList(searchRes);
+    var tools = document.getElementById('search-tools');
     populateCategoryFilter(categoryEl);
     var urlParams = new URLSearchParams(window.location.search);
     Object.keys(filters).forEach(function (key) {
       filters[key].value = urlParams.get(key) || '';
     });
-    searchOptions.open = Object.values(filters).some(function (field) { return field.value; });
+    searchOptions.open = reading.state ? reading.state.details : Object.values(filters).some(function (field) { return field.value; });
     currentPage = Math.min(100000, Math.max(1, parseInt(urlParams.get('page'), 10) || 1));
     lastQuery = (urlParams.get('q') || '').trim();
     searchInput.value = lastQuery;
@@ -152,6 +155,7 @@
       lastQuery = query;
       var request = ++searchRequest;
 
+      tools.hidden = true;
       renderLoading(searchRes, searchCount);
       if (searchPagination) searchPagination.innerHTML = '';
 
@@ -161,6 +165,8 @@
       if (activeScope === 'dreampath') {
         endpoint = '/api/dreampath/search';
       } else {
+        params.set('sort', 'relevance');
+        if (urlParams.get('match') === 'literal') params.set('match', 'literal');
         Object.keys(filters).forEach(function (key) {
           var value = filters[key].value.trim();
           if (value) params.set(key, value);
@@ -187,8 +193,9 @@
           searchCount.textContent = '"' + query + '" 검색 결과 ' + total + '건' +
             (activeScope === 'site' && total ? ' · ' + startIndex + '-' + endIndex + '건 표시' : '');
 
+          var hasFilters = activeScope === 'site' && Object.keys(filters).some(function (key) { return params.has(key); });
+          if (activeScope === 'site') GW.renderSearchTools(tools, data, hasFilters);
           if (!posts.length) {
-            var hasFilters = activeScope === 'site' && Object.keys(filters).some(function (key) { return params.has(key); });
             renderEmpty(searchRes, query, activeScope, hasFilters);
             renderPagination();
             return;
@@ -196,6 +203,7 @@
 
           renderResults(searchRes, posts, activeScope);
           renderPagination();
+          if (activeScope === 'site') reading.restore();
         })
         .catch(function (error) {
           if (request !== searchRequest) return;
@@ -232,6 +240,7 @@
         return;
       }
       var url = new URL(window.location.href);
+      if (query !== url.searchParams.get('q')) url.searchParams.delete('match');
       url.searchParams.set('q', query);
       url.searchParams.delete('page');
       Object.keys(filters).forEach(function (key) {
@@ -252,6 +261,10 @@
           item.setAttribute('aria-pressed', item === btn ? 'true' : 'false');
         });
         searchOptions.hidden = scope === 'dreampath';
+        tools.hidden = true;
+        document.getElementById('search-scope-help').textContent = scope === 'site'
+          ? 'BP미디어에 공개된 기사를 검색합니다.'
+          : '로그인 후 접근 권한이 있는 Dreampath 자료를 검색합니다.';
         document.getElementById('search-heading').textContent = scope === 'site' ? '기사 검색' : 'Dreampath 검색';
         searchRequest++;
         searchCount.textContent = '';
@@ -260,7 +273,8 @@
         // Keep internal queries out of the public article search and its URL.
         lastQuery = scope === 'site' ? (urlParams.get('q') || '') : '';
         searchInput.value = lastQuery;
-        if (lastQuery) doSearch(lastQuery);
+        currentPage = Math.min(100000, Math.max(1, parseInt(urlParams.get('page'), 10) || 1));
+        if (lastQuery) doSearch(lastQuery, { preservePage: true });
         searchInput.focus();
       });
     });

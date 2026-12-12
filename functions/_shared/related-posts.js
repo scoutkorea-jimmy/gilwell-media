@@ -28,6 +28,7 @@ async function findAutoRelatedPosts(env, basePost, limit, excludedIds, manualPos
   const rust = await queryRust({ env, request: { url: 'https://internal.invalid/' } }, 'related-auto', {
     postId: Number(basePost.id), category: basePost.category || '', excluded,
     tag:String(basePost.tag || ''), metaTags:String(basePost.meta_tags || ''), title:String(basePost.title || ''),
+    subtitle:String(basePost.subtitle || ''),
     limit:Number.isFinite(limit) ? limit : null, unbounded:limit === Infinity,
     manualItems:manualPosts, totalLimit:Number.isFinite(Number(totalLimit)) ? Number(totalLimit) : null,
     baseCategory: basePost.category === undefined ? { undefined: true } : basePost.category,

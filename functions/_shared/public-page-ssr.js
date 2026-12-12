@@ -30,7 +30,7 @@ export function publicBoardRequest(url, key, originalRequest) {
   // Cookies, authorization and admin query parameters must never be forwarded.
   // Construct a public request: never forward cookies or admin-scope parameters.
   const api = new URL('/api/posts', url.origin);
-  for (const param of ['sort','period','days','q','tag']) if (url.searchParams.has(param)) api.searchParams.set(param, url.searchParams.get(param));
+  for (const param of ['sort','period','days','q','tag','match']) if (url.searchParams.has(param)) api.searchParams.set(param, url.searchParams.get(param));
   if (api.searchParams.has('tag')) api.searchParams.set('tag_scope', 'topic');
   if (key !== 'latest') api.searchParams.set('category', key);
   if (!api.searchParams.has('sort')) api.searchParams.set('sort', key === 'latest' ? 'latest' : 'manual');

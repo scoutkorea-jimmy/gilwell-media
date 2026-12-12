@@ -2269,3 +2269,63 @@ test('post engagement is not recorded for a post that no longer exists', async (
     assert.equal(f.sqlite.prepare("SELECT engaged_seconds FROM post_engagement WHERE post_id=1 AND session_key='deleted-post-tab'").get().engaged_seconds, 3);
   } finally { f.sqlite.close(); }
 });
+
+test('public event names share a result set without merging editions or education congresses', async () => {
+  const f=fixture();
+  try {
+    f.sqlite.exec("UPDATE posts SET title='일반 소식',subtitle='',tag='',meta_tags='',content=''");
+    const set=f.sqlite.prepare('UPDATE posts SET title=?,content=? WHERE id=?');
+    set.run('제26회 세계 스카우트 잼버리 준비', '', 1);
+    set.run('세계잼버리 폴란드 소식','',2);
+    set.run('제25회 세계스카우트잼버리 기록','',3);
+    set.run('런던 제44차 세계스카우트총회','',4);
+    set.run('2026 세계스카우트교육총회','',5);
+    set.run('잡지 소개', JSON.stringify({blocks:[{type:'paragraph',data:{text:'제26회 <b>세계잼버리</b> 관련 기사입니다.'}}]}),6);
+    set.run('제43차 세계 스카우트 총회','',7);
+    set.run('제26회 세계잼버리 비공개','',37);
+    const run=async(q,more={})=>{
+      const response=await invoke(actual,f,'?'+new URLSearchParams({q,sort:'relevance',...more}));
+      assert.equal(response.status,200);
+      assert(response.body.posts.every(p=>!('content' in p)));
+      return response.body;
+    };
+    const ids=data=>data.posts.map(p=>p.id).sort((a,b)=>a-b);
+    const a=await run('세계잼버리');
+    assert.deepEqual(ids(a),[1,2,3,6]);
+    assert.equal(a.event.name,'세계 스카우트 잼버리');
+    assert.equal(a.posts.at(-1).id,6);
+    assert.match(a.posts.at(-1).match_excerpt,/세계잼버리 관련/);
+    for(const name of ['세계스카우트잼버리','세계 스카우트 잼버리','WSJ','World Scout Jamboree']){
+      assert.deepEqual(await run(name),a);
+    }
+    assert.deepEqual(ids(await run('제26회 세계잼버리')),[1,2,6]);
+    assert.deepEqual(ids(await run('WSJ 2027')),[1,2,6]);
+    assert.deepEqual(ids(await run('제25회 세계잼버리')),[3]);
+    assert.deepEqual(ids(await run('제26회 세계잼버리 준비')),[1]);
+    assert.deepEqual(ids(await run('세계총회')),[4,7]);
+    assert.deepEqual(ids(await run('제44차 세계 스카우트 총회')),[4]);
+    assert.deepEqual(ids(await run('세계 스카우트 교육 총회')),[5]);
+    assert.deepEqual(ids(await run('제5차 세계스카우트교육총회')),[5]);
+    set.run('제44차 세계스카우트총회와 세계스카우트교육총회','',8);
+    assert.deepEqual(ids(await run('제4차 세계스카우트교육총회')),[]);
+    assert.deepEqual(ids(await run('세계잼버리',{match:'literal'})),[2,6]);
+    assert.deepEqual(ids(await run('%',{match:'literal'})),[]);
+    assert.equal((await run('세계잼버리',{page:2,limit:2})).total,4);
+  } finally {f.sqlite.close();}
+});
+
+test('manual recommendations lead, followed by same edition across categories before recent fallback',async()=>{
+  const f=fixture();
+  try{
+    f.sqlite.exec("UPDATE posts SET title='단위대 소식',subtitle='',tag='',meta_tags='',category='korea'");
+    const add=f.sqlite.prepare("INSERT INTO posts (id,category,title,created_at,published) VALUES (?,?,?,?,?)");
+    add.run(80,'wosm','제25회 세계스카우트잼버리','2024-01-01',1);
+    add.run(81,'wosm','제26회 세계 스카우트 잼버리','2023-01-01',1);
+    add.run(82,'wosm','제26회 세계잼버리 비공개','2025-01-01',0);
+    for(let i=100;i<154;i++) add.run(i,'korea','단위대 소식','2026-05-15',1);
+    const a=await actualRelated(f.env,{id:1,category:'korea',title:'세계잼버리 가는 길',subtitle:'폴란드 잼버리 준비',related_posts_manual:'[4,82,4,1]'},5);
+    assert.deepEqual(a.slice(0,3).map(s=>s.id),[4,81,80]);
+    assert.equal(new Set(a.map(s=>s.id)).size,5);
+    assert(!a.some(s=>[1,37,38,82].includes(s.id)));
+  }finally{f.sqlite.close()}
+});

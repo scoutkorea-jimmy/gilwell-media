@@ -27,8 +27,6 @@
     'section.popular': { ko: '인기 소식', en: 'Popular News' },
     'section.picks': { ko: '에디터 추천', en: "Editor's Picks" },
     'section.top': { ko: '주요 기사', en: 'Top stories' },
-    'home.articleList': { ko: '최신 기사 목록', en: 'Latest articles' },
-    'home.articleSearch': { ko: '기사 검색', en: 'Search articles' },
     'home.moreLatest': { ko: '최신 기사 더 보기 →', en: 'More recent articles →' },
     'home.more': { ko: '더보기 →', en: 'More →' },
     'footer.title': { ko: 'BP미디어', en: 'BPmedia' },
@@ -1019,7 +1017,7 @@
     var bar = inner.closest('.ticker');
     if (bar) bar.hidden = !pieces.length;
     var run = pieces.join(sep);
-    inner.innerHTML = run + sep + run + sep;
+    inner.innerHTML = run + '<span class="ticker-repeat" aria-hidden="true">' + sep + run + sep + '</span>';
     var totalCount = pieces.length;
     inner.style.animationDuration = Math.max(40, totalCount * 16) + 's';
   };
@@ -1109,6 +1107,88 @@
         return;
       }
     });
+  };
+
+  // Store the reading position on this history entry only. The URL already
+  // carries public filters. Never put article text or private queries here.
+  GW.rememberArticleList = function (root) {
+    var saved = history.state && history.state.bpReading;
+    var navigation = performance.getEntriesByType('navigation')[0];
+    if (!navigation || navigation.type !== 'back_forward') saved = null;
+    function control(selector) { return document.querySelector(selector); }
+    function expanded(selector) {
+      var button = control(selector);
+      return !!button && button.getAttribute('aria-expanded') === 'true';
+    }
+    root.addEventListener('click', function (e) {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
+      var link = e.target.closest('a, button');
+      if (!link) {
+        var card = e.target.closest('.post-card');
+        link = card && card.querySelector('.post-card-title-link');
+      }
+      if (!link || !/^\/post\/\d+$/.test(link.getAttribute('href') || '')) return;
+      var options = control('#search-options');
+      var state = { id: link.pathname, top: link.getBoundingClientRect().top,
+        filters: expanded('.board-filter-disclosure'), topics: expanded('.board-topics-toggle'),
+        details: !!options && options.open };
+      try { history.replaceState(Object.assign({}, history.state, { bpReading: state }), ''); } catch (_) {}
+    }, true);
+    return {
+      state: saved,
+      restore: function () {
+        if (!saved) return;
+        var target = Array.from(root.querySelectorAll('a[href]')).find(function (a) { return a.pathname === saved.id; });
+        var offset = saved.top;
+        saved = null;
+        if (!target || !Number.isFinite(offset)) return;
+        requestAnimationFrame(function () {
+          if (!target.isConnected) return;
+          target.focus({ preventScroll: true });
+          window.scrollBy({ top: target.getBoundingClientRect().top - offset, behavior: 'instant' });
+        });
+      }
+    };
+  };
+
+  // Keep the original query in the search field and expose every refinement
+  // as a real URL, preserving the other filters but starting at page one.
+  GW.renderSearchTools = function (node, data, canReset) {
+    var url = new URL(location.href);
+    var event = data && data.event;
+    var literal = url.searchParams.get('match') === 'literal';
+    node.replaceChildren();
+    function action(label, change) {
+      var link = document.createElement('a');
+      var params = new URLSearchParams(url.search);
+      params.delete('page');
+      change(params);
+      link.href = url.pathname + (params.size ? '?' + params : '');
+      link.textContent = label;
+      node.append(link);
+    }
+    if (event) {
+      var title = document.createElement('span');
+      title.textContent = event.name + ' · 정식 명칭과 약칭 포함';
+      node.append(title);
+      function showEdition(edition) {
+        action(edition ? '제' + edition : '모든 회차', function (params) {
+          params.set('q', (edition ? '제' + edition + ' ' : '') + event.name);
+          params.delete('match');
+        });
+      }
+      if (event.edition) showEdition('');
+      event.editions.forEach(function (edition) {
+        if (event.edition !== edition) showEdition(edition);
+      });
+      action('입력한 표현만 검색', function (p) { p.set('match', 'literal'); });
+    } else if (literal && url.searchParams.get('q')) {
+      action('정식 명칭과 약칭 포함', function (p) { p.delete('match'); });
+    }
+    if (canReset) action('필터 초기화', function (p) {
+      ['category','start_date','end_date','tag','days','sort','period'].forEach(function (k) { p.delete(k); });
+    });
+    node.hidden = !node.childElementCount;
   };
 
   GW.setupMastheadSearch = function () {

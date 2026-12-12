@@ -28,6 +28,7 @@ mod ops_log;
 mod post_routes;
 mod post_text;
 mod posts;
+mod scout_events;
 mod presets;
 mod privacy;
 mod public_ssr;

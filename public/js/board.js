@@ -71,6 +71,7 @@
     GW.markActiveNav();
     this._setupModal();
     if (this.enableWrite) this._setupWriteFeature();
+    this._reading = GW.rememberArticleList(this.gridEl);
     this._setupSearch();
     if (this.enableSortControls) {
       this._setupSortControls();
@@ -169,6 +170,11 @@
         }
         barEl.innerHTML = html;
         var toggle = barEl.querySelector('.board-topics-toggle');
+        if (toggle && self._reading.state && self._reading.state.topics) {
+          barEl.classList.add('topics-expanded');
+          toggle.setAttribute('aria-expanded', 'true');
+          toggle.textContent = '주제 접기';
+        }
         if (toggle) toggle.addEventListener('click', function () {
           var expanded = barEl.classList.toggle('topics-expanded');
           toggle.setAttribute('aria-expanded', String(expanded));
@@ -222,6 +228,7 @@
     this.pageSize = this._getPageSize();
 
     var searchParam = this._searchQuery ? '&q=' + encodeURIComponent(this._searchQuery) : '';
+    if (searchParam && new URLSearchParams(location.search).get('match') === 'literal') searchParam += '&match=literal';
     var tagParam    = this._selectedTag  ? '&tag_scope=topic&tag=' + encodeURIComponent(this._selectedTag)  : '';
     var endpoint = '/api/posts?page=' + this.page + '&limit=' + this.pageSize + searchParam + tagParam;
     if (this.apiCategory) endpoint += '&category=' + encodeURIComponent(this.apiCategory);
@@ -241,7 +248,17 @@
         self.total   = data.total;
         self.pageSize = data.pageSize || self.pageSize || 16;
         self.totalPages = Math.max(1, Math.ceil(self.total / self.pageSize));
+        if (self.page > self.totalPages) {
+          var last = new URL(location.href);
+          if (self.totalPages > 1) last.searchParams.set('page', self.totalPages);
+          else last.searchParams.delete('page');
+          location.replace(last.href);
+          return;
+        }
+        if (self._searchTools) GW.renderSearchTools(self._searchTools, data,
+          self._selectedTag || self._sortMode === 'popular' || (self.category === 'latest' && self._daysFilter !== 30));
         self._renderPosts(data.posts);
+        self._reading.restore();
         self._updateCount();
         self._renderPagination();
         self._lastFetchAt = Date.now();
@@ -601,6 +618,10 @@
         '<button type="button" class="board-search-clear" id="board-search-clear" aria-label="검색어 지우기" style="display:none;">✕</button>' +
       '</div>';
     container.insertBefore(wrap, container.firstChild);
+    this._searchTools = document.createElement('div');
+    this._searchTools.className = 'article-search-tools';
+    this._searchTools.hidden = true;
+    wrap.appendChild(this._searchTools);
 
     var input  = document.getElementById('board-search-input');
     var clear  = document.getElementById('board-search-clear');
@@ -626,8 +647,10 @@
 
   Board.prototype._search = function (q) {
     this._searchQuery = q;
+    this._renderSortControls();
     this.page    = 1;
     var stateUrl = new URL(window.location.href);
+    stateUrl.searchParams.delete('match');
     stateUrl.searchParams.delete('page');
     if (this._searchQuery) stateUrl.searchParams.set('q', this._searchQuery); else stateUrl.searchParams.delete('q');
     if (this._selectedTag) stateUrl.searchParams.set('tag', this._selectedTag); else stateUrl.searchParams.delete('tag');
@@ -715,7 +738,7 @@
     var disclosure = document.createElement('button');
     disclosure.type = 'button';
     disclosure.className = 'board-filter-disclosure';
-    disclosure.setAttribute('aria-expanded', 'false');
+    disclosure.setAttribute('aria-expanded', String(!!(this._reading.state && this._reading.state.filters)));
     disclosure.setAttribute('aria-controls', tagBar ? bar.id + ' ' + tagBar.id : bar.id);
     disclosure.innerHTML = '목록 필터 <span class="board-choice-summary"></span>';
     disclosure.addEventListener('click', function () {
@@ -769,6 +792,7 @@
       mode === 'popular' ? '많이 본 기사' : (latest ? '최신 기사' : '추천 기사'),
       latest ? DAYS_FILTER_LABELS[this._daysFilter] : (mode === 'popular' ? PERIOD_LABELS[period] : ''),
       this._selectedTag,
+      this._searchQuery,
     ].filter(Boolean).join(' · ');
     this._sortBarEl.querySelectorAll('.board-sort-btn').forEach(function (btn) {
       var active = btn.getAttribute('data-sort') === (mode === 'popular' ? 'popular' : 'default');
@@ -832,7 +856,7 @@
           url.searchParams.delete('days');
         }
       }
-      window.history.replaceState(null, '', url.toString());
+      window.history.replaceState(window.history.state, '', url.toString());
     } catch (_) { /* ignore history failures (non-browser env) */ }
   };
 

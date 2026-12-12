@@ -9,6 +9,8 @@ struct ListOptions {
     page: Option<String>,
     page_size: Option<String>,
     q: Option<String>,
+    #[serde(default)]
+    literal: bool,
     tag_filter: Option<String>,
     #[serde(default)]
     topic_tags_only: bool,
@@ -136,11 +138,17 @@ pub async fn list(req: &mut Request, env: &Env) -> Result<Response> {
     let mut base = Vec::<JsValue>::new();
     let mut scores = Vec::<JsValue>::new();
     let mut popular = Vec::<JsValue>::new();
-    let search = if o.q.is_some() {
+    let public_query = o.q.as_deref().filter(|_| !o.is_admin && !featured_only);
+    let literal = o.literal && public_query.is_some();
+    let event = public_query
+        .filter(|_| !literal)
+        .and_then(crate::scout_events::identify);
+    let mut event_info = Value::Null;
+    let mut search = if o.q.is_some() {
         "(CASE WHEN title LIKE ? THEN 60 ELSE 0 END + CASE WHEN replace(title, ' ', '') LIKE ? THEN 42 ELSE 0 END + CASE WHEN COALESCE(subtitle, '') LIKE ? THEN 35 ELSE 0 END + CASE WHEN COALESCE(tag, '') LIKE ? THEN 30 ELSE 0 END + CASE WHEN COALESCE(meta_tags, '') LIKE ? THEN 24 ELSE 0 END + CASE WHEN COALESCE(content, '') LIKE ? THEN 10 ELSE 0 END + CASE WHEN replace(COALESCE(title, ''), ' ', '') LIKE ? THEN 18 ELSE 0 END)"
     } else {
         "0"
-    };
+    }.to_string();
     let popularity = if sort == "popular" {
         if let Some(hours) = popular_period_hours {
             let window = format!("-{hours} hours");
@@ -215,7 +223,34 @@ pub async fn list(req: &mut Request, env: &Env) -> Result<Response> {
             conditions.push(format!("date({date}) <= date(?)"));
             base.push(end.into());
         }
-        if let Some(q) = &o.q {
+        if let Some((kind, rest)) = &event {
+            use crate::scout_events::{META, all_text, normalized};
+            let (edition, extra) = kind.filter(rest);
+            event_info = kind.info(edition);
+            let all = all_text();
+            conditions.push(kind.matches(&all));
+            if let Some(n) = edition {
+                conditions.push(kind.edition_condition(&all, n));
+            }
+            if !extra.is_empty() {
+                conditions.push(format!("instr({}, ?) > 0", normalized(&all)));
+                base.push(JsValue::from_str(extra));
+            }
+            search = format!(
+                "CASE WHEN {} THEN 100 WHEN {} THEN 45 ELSE 10 END",
+                kind.matches("title"),
+                kind.matches(META)
+            );
+        } else if literal {
+            let text = public_query.unwrap_or_default();
+            conditions.push(format!(
+                "instr(lower({}), lower(?)) > 0",
+                crate::scout_events::all_text()
+            ));
+            base.push(JsValue::from_str(text));
+            search = "CASE WHEN instr(lower(title), lower(?)) > 0 THEN 100 ELSE 10 END".into();
+            scores.push(JsValue::from_str(text));
+        } else if let Some(q) = &o.q {
             conditions.push("(title LIKE ? OR replace(title, ' ', '') LIKE ? OR COALESCE(subtitle, '') LIKE ? OR COALESCE(tag, '') LIKE ? OR COALESCE(meta_tags, '') LIKE ? OR COALESCE(content, '') LIKE ? OR replace(COALESCE(title, ''), ' ', '') LIKE ?)".into());
             let qp = format!("%{q}%");
             let percent = worker::js_sys::JsString::from("%");
@@ -252,7 +287,8 @@ pub async fn list(req: &mut Request, env: &Env) -> Result<Response> {
                 conditions.push(r#"EXISTS (SELECT 1 FROM json_each('[' || replace(json_quote(COALESCE(tag, '')), ',', '","') || ']') AS token WHERE trim(token.value, char(9, 10, 11, 12, 13, 32, 160, 65279)) = ? COLLATE NOCASE)"#.into());
                 base.push(JsValue::from_str(tag.trim()));
             } else {
-                conditions.push("(COALESCE(tag, '') LIKE ? OR COALESCE(meta_tags, '') LIKE ?)".into());
+                conditions
+                    .push("(COALESCE(tag, '') LIKE ? OR COALESCE(meta_tags, '') LIKE ?)".into());
                 let value = JsValue::from_str(&format!("%{tag}%"));
                 base.extend([value.clone(), value]);
             }
@@ -268,8 +304,9 @@ pub async fn list(req: &mut Request, env: &Env) -> Result<Response> {
     } else {
         ""
     };
+    let body = if event.is_some() { ", content" } else { "" };
     let cols = format!(
-        "id, category, title, subtitle, image_url, image_caption, image_frame, created_at, publish_at, updated_at, featured, tag, meta_tags, special_feature, views, author, published, sort_order, youtube_url, {search} AS search_score, {popularity} AS popularity_score, (SELECT COUNT(*) FROM post_likes WHERE post_id = posts.id) AS likes{dwell}"
+        "id, category, title, subtitle, image_url, image_caption, image_frame, created_at, publish_at, updated_at, featured, tag, meta_tags, special_feature, views, author, published, sort_order, youtube_url, {search} AS search_score, {popularity} AS popularity_score, (SELECT COUNT(*) FROM post_likes WHERE post_id = posts.id) AS likes{dwell}{body}"
     );
     let all = all_requested && o.is_admin;
     let limit = if all { "" } else { " LIMIT ? OFFSET ?" };
@@ -299,6 +336,15 @@ pub async fn list(req: &mut Request, env: &Env) -> Result<Response> {
     let rows: Vec<Value> = rows
         .into_iter()
         .map(|mut row| {
+            if let Some((kind, _)) = &event {
+                let snippet = kind.snippet(&row);
+                if let Some(obj) = row.as_object_mut() {
+                    obj.remove("content");
+                    if let Some(text) = snippet {
+                        obj.insert("match_excerpt".into(), json!(text));
+                    }
+                }
+            }
             if !o.is_admin {
                 let author = row
                     .get("author")
@@ -320,6 +366,9 @@ pub async fn list(req: &mut Request, env: &Env) -> Result<Response> {
         .and_then(|value| value.get("total"))
         .and_then(Value::as_u64)
         .unwrap_or(0);
-    let payload = json!({"posts":rows,"total":total,"page":page,"pageSize":if all {total} else {page_size.into()}});
+    let mut payload = json!({"posts":rows,"total":total,"page":page,"pageSize":if all {total} else {page_size.into()}});
+    if !event_info.is_null() {
+        payload["event"] = event_info;
+    }
     Response::from_json(&payload)
 }

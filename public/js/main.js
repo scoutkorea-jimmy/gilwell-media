@@ -6,9 +6,9 @@
   'use strict';
 
   const GW = window.GW = {};
-  GW.APP_VERSION = '00.203.00';
+  GW.APP_VERSION = '00.204.00';
   GW.ADMIN_VERSION = '03.166.01';
-  GW.ASSET_VERSION = '20261212172922';
+  GW.ASSET_VERSION = '20261212174330';
   GW.PALETTE = {
     scoutingPurple: '#622599',
     canvasWhite: '#FFFFFF',

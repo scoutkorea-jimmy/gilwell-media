@@ -1454,6 +1454,8 @@ struct AutoRelatedOptions {
     tag: String,
     meta_tags: String,
     title: String,
+    #[serde(default)]
+    subtitle: String,
     public_date_expr: String,
     base_category: Value,
     limit: Option<f64>,
@@ -1480,7 +1482,22 @@ pub async fn related_auto(req: &mut Request, env: &Env) -> Result<Response> {
         .take(10)
         .cloned()
         .collect();
-    let mut sql = "SELECT id, title, category, created_at, publish_at, tag, meta_tags FROM posts WHERE published = 1 AND id != ?".to_owned();
+    // Qualify the candidates before the date limit, so older coverage of the
+    // same edition can outrank recent unrelated stories in this section.
+    let anchor = format!("{} {} {} {}", o.title, o.subtitle, o.tag, o.meta_tags);
+    let event = crate::scout_events::identify(&anchor);
+    let mut cols = String::new();
+    let mut event_order = "";
+    let mut event_filter = "";
+    if let Some((kind, _)) = &event {
+        use crate::scout_events::META;
+        let edition = kind.edition(&anchor);
+        let same = edition.map(|i| kind.edition_condition(META, i)).unwrap_or_else(||"0".into());
+        cols = format!(", CASE WHEN {} THEN CASE WHEN {same} THEN 2 ELSE 1 END ELSE 0 END AS event_rank", kind.matches(META));
+        event_order = "event_rank DESC, ";
+        event_filter = "event_rank > 0 OR ";
+    }
+    let mut sql = format!("SELECT id, title, category, created_at, publish_at, tag, meta_tags{cols} FROM posts WHERE published = 1 AND id != ?");
     let mut args = vec![JsValue::from_f64(o.post_id)];
     if !o.excluded.is_empty() {
         sql.push_str(&format!(
@@ -1494,17 +1511,17 @@ pub async fn related_auto(req: &mut Request, env: &Env) -> Result<Response> {
             "LOWER(COALESCE(tag, '')) LIKE ? OR LOWER(COALESCE(meta_tags, '')) LIKE ? OR LOWER(COALESCE(title, '')) LIKE ?";
             terms.len()
         ];
-        sql.push_str(&format!(" AND (category = ? OR {})", patterns.join(" OR ")));
+        sql.push_str(&format!(" AND ({event_filter}category = ? OR {})", patterns.join(" OR ")));
         args.push(o.category.into());
         for term in &terms {
             let pattern = JsValue::from_str(&format!("%{term}%"));
             args.extend([pattern.clone(), pattern.clone(), pattern]);
         }
     } else if !o.category.is_empty() {
-        sql.push_str(" AND category = ?");
+        sql.push_str(&format!(" AND ({event_filter}category = ?)"));
         args.push(o.category.into());
     }
-    sql.push_str(&format!(" ORDER BY {} DESC LIMIT ?", o.public_date_expr));
+    sql.push_str(&format!(" ORDER BY {event_order}{} DESC LIMIT ?", o.public_date_expr));
     args.push(JsValue::from_f64(if terms.is_empty() {
         20.0
     } else {
@@ -1524,7 +1541,8 @@ pub async fn related_auto(req: &mut Request, env: &Env) -> Result<Response> {
         if title.is_empty() { return None; }
         let tags: HashSet<_> = related_terms(&[string_or_empty(row.get("tag")), string_or_empty(row.get("meta_tags"))], false).into_iter().collect();
         let titles: HashSet<_> = related_terms(std::slice::from_ref(&title), true).into_iter().collect();
-        let score = tag_anchor.intersection(&tags).count() * 100
+        let score = row["event_rank"].as_u64().unwrap_or(0) as usize * 1000
+            + tag_anchor.intersection(&tags).count() * 100
             + title_anchor.intersection(&titles).count() * 20
             + if row.get("category") == Some(&o.base_category) { 20 } else { 0 };
         let published = string_or_empty(row.get("publish_at"));
