@@ -3,7 +3,7 @@
 
   function renderLoading(searchRes, searchCount) {
     searchRes.innerHTML =
-      '<div class="loading-state"><div class="loading-dots"><span></span><span></span><span></span></div></div>';
+      '<div class="loading-state news-skeleton" role="status" aria-label="검색 결과 불러오는 중" aria-busy="true"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div>';
     searchCount.textContent = '검색 중…';
   }
 

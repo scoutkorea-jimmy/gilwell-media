@@ -388,8 +388,14 @@
       return scrollContainer.scrollTop || 0;
     }
 
+    var lastTop = getTop();
     function toggleVisibility() {
-      var visible = getTop() > 240;
+      var top = getTop();
+      if (isWindowMode && (top < 80 || Math.abs(top - lastTop) > 6)) {
+        document.body.classList.toggle('reading-down', top >= 80 && top > lastTop);
+        lastTop = top;
+      }
+      var visible = top > 240;
       button.classList.toggle('is-visible', visible);
       button.inert = !visible;
     }
@@ -933,6 +939,16 @@
     var el = document.getElementById('masthead-stats');
     if (!el) return;
     var unit = GW.t('stat.unit');
+    var total = [data.korea, data.apr, data.wosm, data.people].reduce(function (sum, n) {
+      return sum + Number(n);
+    }, 0);
+    if (GW.lang !== 'en' && Number.isFinite(total)) {
+      el.textContent = '누적 소식 ' + total.toLocaleString('ko-KR') + unit + '  ·  ' + GW.t('stat.today') + ' ' + data.today + unit;
+      el.title = ['korea', 'apr', 'wosm', 'people'].map(function (key) {
+        return GW.t('stat.' + key) + ' ' + data[key] + unit;
+      }).join(' · ');
+      return;
+    }
     function statItem(label, value) {
       return '<span class="masthead-stat-item">' + label + ' <strong>' + value + unit + '</strong></span>';
     }
@@ -980,7 +996,17 @@
       'The BP Media · bpmedia.net',
     ]);
     var sep = '&nbsp;&nbsp;&nbsp;<span class="ticker-diamond">◆</span>&nbsp;&nbsp;&nbsp;';
-    var pieces = list.map(function (text) { return GW.escapeHtml(text); });
+    // Only expire explicit event ranges in the published schedule format.
+    var today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    var pieces = list.filter(function (text) {
+      var ko = /(\d{4})년\s*(\d{1,2})월\s*\d{1,2}일(?:\([^)]+\))?\s*[~–-]\s*(?:(\d{1,2})월\s*)?(\d{1,2})일(?:\([^)]+\))?\s*\//.exec(text);
+      var en = /([A-Za-z]+) \d{1,2} \(\w+\) [~–-] \1 (\d{1,2}) \(\w+\), (\d{4})\s*\//.exec(text);
+      if (!ko && !en) return true;
+      var month = ko ? +(ko[3] || ko[2]) : 'January February March April May June July August September October November December'.split(' ').indexOf(en[1]) + 1;
+      var end = new Date(Date.UTC(+(ko ? ko[1] : en[3]), month - 1, +(ko ? ko[4] : en[2])));
+      if (ko && month < +ko[2]) return true;
+      return end.getUTCMonth() + 1 !== month || end.toISOString().slice(0, 10) >= today;
+    }).map(function (text) { return GW.escapeHtml(text); });
     // Optional auto-appended items (e.g. latest article headlines on the
     // home page). Wrapped so we can style them later if needed.
     var autoItems = (opts && Array.isArray(opts.autoItems)) ? opts.autoItems
@@ -990,6 +1016,8 @@
     autoItems.forEach(function (text) {
       pieces.push('<span class="ticker-headline">' + GW.escapeHtml(text) + '</span>');
     });
+    var bar = inner.closest('.ticker');
+    if (bar) bar.hidden = !pieces.length;
     var run = pieces.join(sep);
     inner.innerHTML = run + sep + run + sep;
     var totalCount = pieces.length;
@@ -999,7 +1027,15 @@
   GW.setupTickerControls = function () {
     var ticker = document.querySelector('.ticker');
     var btn = document.getElementById('ticker-toggle-btn');
-    if (!ticker || !btn || btn.dataset.bound === '1') return;
+    if (!ticker || document.body.classList.contains('post-page')) return;
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'ticker-toggle-btn';
+      btn.className = 'ticker-toggle-btn';
+      ticker.appendChild(btn);
+    }
+    if (btn.dataset.bound === '1') return;
     var prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var paused = prefersReducedMotion;
     function sync() {

@@ -72,3 +72,24 @@ test('서버가 nav 라벨을 부트스트랩으로 주입한다', async ({ page
   expect(bootLabels).toHaveProperty(['nav.latest', 'ko'], '최신 소식');
   expect(bootLabels).toHaveProperty(['nav.jamboree16', 'ko'], '제16회 한국잼버리');
 });
+
+test('홈 응답 대기 중에는 주요 기사 골격을 표시하고 실패 시 기본 소개로 돌아간다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/\/api\/home(?:\?.*)?$/, async route => {
+    await pending;
+    await route.abort('failed');
+  });
+  const placeholder = page.locator('#site-hero-slider > .news-skeleton');
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(placeholder).toBeVisible();
+    await expect(placeholder).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('#site-hero-static')).toBeHidden();
+  } finally {
+    release();
+  }
+  await expect(placeholder).toHaveCount(0);
+  await expect(page.locator('#site-hero-static')).toBeVisible();
+});

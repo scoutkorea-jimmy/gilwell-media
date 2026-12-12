@@ -117,6 +117,7 @@
       if (GW._statsData) GW._renderStats();
       helpers.renderHomeFooterStats(data.analytics || {});
 
+      document.querySelector('#site-hero-slider > .news-skeleton')?.remove();
       var nextHeroSignature = helpers.getHeroSignature(data.hero || {});
       if (!opts.background || nextHeroSignature !== applyData._lastHeroSignature) {
         hero.renderHero(data.hero || {});
@@ -134,6 +135,19 @@
         { error: !!issues.lead }
       );
       render.applyMiniSections(viewModel, issues);
+      // A response can arrive well before its artwork. Only keep the media slot busy.
+      document.querySelectorAll('.site-hero-media-img, .home-lead-thumb, .mini-thumb').forEach(function (img) {
+        if (img.complete || img.hasAttribute('data-media-pending')) return;
+        img.setAttribute('data-media-pending', '');
+        function ready() {
+          img.removeAttribute('data-media-pending');
+          img.removeEventListener('load', ready);
+          img.removeEventListener('error', ready);
+        }
+        img.addEventListener('load', ready);
+        img.addEventListener('error', ready);
+        if (img.complete) ready();
+      });
       applyFreshnessFromViewModel(viewModel, data);
       lastHomeRefreshAt = Date.now();
       syncHomeStatusBanner();
@@ -339,6 +353,7 @@
     }
 
     function renderLoadFailure() {
+      document.querySelector('#site-hero-slider > .news-skeleton')?.remove();
       latestFatalState = true;
       latestIssueKeys = [];
       lastHomeRequestAt = 0;

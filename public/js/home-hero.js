@@ -90,7 +90,7 @@
             }).join('') +
             (GW.isPostNew(post) ? '<span class="post-kicker post-kicker-new">NEW</span>' : '') +
           '</div>' +
-          '<h3 class="site-hero-title"><a class="site-hero-link" href="' + articleUrl + '">' + GW.escapeHtml(post.title) + '</a></h3>' +
+          '<h3 class="site-hero-title"><a class="site-hero-link" href="' + articleUrl + '">' + GW.escapeHtml(post.title).replace(/·/g, '&#8288;·&#8288;') + '</a></h3>' +
           (post.subtitle ? '<p class="site-hero-subtitle">' + GW.escapeHtml(post.subtitle) + '</p>' : '') +
           '<div class="site-hero-actions">' +
             '<a class="site-hero-cta" href="' + articleUrl + '">기사 읽기</a>' +

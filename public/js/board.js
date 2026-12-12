@@ -374,7 +374,7 @@
     if (inner) {
       inner.innerHTML =
         '<button class="modal-close" onclick="document.getElementById(\'post-modal\').classList.remove(\'open\')">×</button>' +
-        '<div class="loading-state"><div class="loading-dots"><span></span><span></span><span></span></div></div>';
+        '<div class="loading-state news-skeleton" role="status" aria-label="기사 불러오는 중" aria-busy="true"><span aria-hidden="true"></span></div>';
     }
     this.modalEl.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -522,9 +522,7 @@
   // ── State displays ────────────────────────────────────────
   Board.prototype._showLoading = function () {
     this.gridEl.innerHTML =
-      '<div class="loading-state">' +
-        '<div class="loading-dots"><span></span><span></span><span></span></div>' +
-      '</div>';
+      '<div class="loading-state news-skeleton" role="status" aria-label="기사 목록 불러오는 중" aria-busy="true"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div>';
   };
 
   Board.prototype._showEmpty = function () {

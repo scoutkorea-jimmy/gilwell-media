@@ -1023,3 +1023,55 @@ if (_postLikeBtn) {
   });
 }
 })();
+
+
+// Keep the full-resolution artwork accessible without pushing the story below a tall cover.
+(function () {
+  var cover = document.querySelector('.post-page-cover');
+  if (!cover) return;
+  var frame = cover.closest('.post-page-cover-frame');
+  function classify() {
+    if (cover.naturalWidth) frame.classList.toggle('portrait-cover', cover.naturalHeight >= cover.naturalWidth);
+  }
+  cover.addEventListener('load', classify);
+  classify();
+  var open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'cover-open';
+  open.setAttribute('aria-label', '대표 이미지 크게 보기');
+  open.setAttribute('aria-haspopup', 'dialog');
+  frame.appendChild(open);
+  open.addEventListener('click', function () {
+    var dialog = document.createElement('dialog');
+    dialog.className = 'cover-viewer';
+    dialog.setAttribute('aria-label', '대표 이미지 확대');
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '닫기 ×';
+    close.onclick = function () { dialog.close(); };
+    var image = new Image();
+    image.alt = cover.alt;
+    image.src = cover.currentSrc || cover.src;
+    dialog.append(close, image);
+    dialog.addEventListener('close', function () { dialog.remove(); open.focus({preventScroll:true}); });
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  });
+})();
+
+(function () {
+  var tags = Array.from(document.querySelectorAll('.post-page-tags .post-page-tag-btn'));
+  if (tags.length <= 4) return;
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'post-page-tag tag-disclosure';
+  tags[3].after(toggle);
+  function show(expanded) {
+    tags.slice(4).forEach(function (tag) { tag.hidden = !expanded; });
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.textContent = expanded ? '태그 접기' : '+ 태그 ' + (tags.length - 4) + '개 더 보기';
+  }
+  toggle.onclick = function () { show(toggle.getAttribute('aria-expanded') !== 'true'); };
+  show(false);
+})();

@@ -6,9 +6,9 @@
   'use strict';
 
   const GW = window.GW = {};
-  GW.APP_VERSION = '00.202.00';
+  GW.APP_VERSION = '00.203.00';
   GW.ADMIN_VERSION = '03.166.01';
-  GW.ASSET_VERSION = '20261208144402';
+  GW.ASSET_VERSION = '20261212172922';
   GW.PALETTE = {
     scoutingPurple: '#622599',
     canvasWhite: '#FFFFFF',
@@ -719,7 +719,12 @@
     var gap = parseFloat(getComputedStyle(box).columnGap) || 0;
     var chips = Array.from(box.children).filter(function (chip) { return chip !== more; });
     var used = chips.reduce(function (sum, chip) { return sum + tagChipWidth(chip); }, gap * (chips.length - 1));
-    if (used <= width + 0.1) {
+    // Keep one useful topic visible on cards. The existing disclosure retains every filter.
+    var limit = box.matches('.article-tag-row') ? topics.length : 1;
+    topics.sort(function (a, b) {
+      return Number(a.textContent.trim() === '소식') - Number(b.textContent.trim() === '소식');
+    });
+    if (topics.length <= limit && used <= width + 0.1) {
       if (more) {
         if (document.activeElement === more) topics[topics.length - 1].focus({ preventScroll: true });
         more.remove();
@@ -754,7 +759,7 @@
       used -= tagChipWidth(chip) + gap;
       chip.hidden = true;
       more.textContent = '+' + (++count);
-    } while (count < topics.length && used + gap + tagChipWidth(more) > width + 0.1);
+    } while (count < topics.length && (topics.length - count > limit || used + gap + tagChipWidth(more) > width + 0.1));
     if (used + gap + tagChipWidth(more) > width) box.dataset.tagsTight = '';
     more.setAttribute('aria-label', '태그 ' + count + '개 더 보기');
     if (topics.includes(focused) && focused.hidden) more.focus({ preventScroll: true });
@@ -2476,7 +2481,7 @@
 })();
 
 /* 겨울 눈 — 12/1~12/26 에만 자동 표시. 내리는 눈 + (홈) 카드·버튼 윗면에 실제로 쌓이는 눈.
- * 캔버스 한 장(pointer-events:none)에만 그리므로 레이아웃·클릭·기존 CSS 에 영향이 없다.
+ * 낙하는 화면 좌표, 적설은 문서 좌표의 얇은 캔버스로 분리한다.
  * 기사(/post, /feature)·관리자 계열·모션 줄이기 사용자는 제외. 끄려면 이 블록을 지운다. */
 (function () {
   'use strict';
@@ -2487,9 +2492,7 @@
 
   var HOME = /^\/(index\.html)?$/.test(location.pathname);
   var CARD_SEL = '.site-hero-slider, .home-lead-card, .home-rail-card, .home-memo-card';
-  var PILE_SEL = CARD_SEL + ', '                                                           // 카드
-    + '.site-hero-cta, .home-subscribe-btn, .home-section-more, .hero-pause-btn, '          // 버튼
-    + '.category-tag, .post-kicker, .home-lead-kicker';                                   // 칩
+  var PILE_SEL = CARD_SEL + ', .site-hero-cta, .home-lead-actions .home-subscribe-btn';
   var BIN = 2;                 // 쌓인 눈 높이 해상도(px)
   var piles = new WeakMap();   // element -> { h: Float32Array, max, edge, rl, rr }
   var radii = new WeakMap();   // element -> [왼쪽 위, 오른쪽 위] 모서리 반지름(px)
@@ -2521,7 +2524,7 @@
       p.h = nh;
     }
     var big = r.width > 160 && r.height > 80;
-    var mx = big ? 17 : r.height >= 36 ? 9 : 6;     // 가장 높은 둔덕: 카드 17px · 버튼 9px · 칩 6px
+    var mx = big ? 13 : 5;
     var rd = radii.get(el) || [0, 0], lim = Math.min(r.height, r.width) / 2;
     p.rl = Math.min(rd[0], lim); p.rr = Math.min(rd[1], lim);        // 999px 알약 모양은 높이의 절반으로
     p.edge = Math.max(4, Math.max(p.rl, p.rr) * 0.9);
@@ -2573,7 +2576,7 @@
       w = innerWidth; h = innerHeight;
       c.width = w * dpr; c.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = w < 700 ? 22 : 45;
+      var n = w < 700 ? 11 : 32;
       while (flakes.length < n) flakes.push(mk(true));
       flakes.length = n;
     }
@@ -2581,15 +2584,23 @@
       if (!HOME || t - refreshedAt < 800) return;
       refreshedAt = t;
       slider = document.querySelector('.site-hero-slider');
+      var previous = targets;
       targets = Array.prototype.filter.call(document.querySelectorAll(PILE_SEL), function (el) {
         if (!shown(el) || !solid(el)) return false;
         var cs = getComputedStyle(el);
         radii.set(el, [parseFloat(cs.borderTopLeftRadius) || 0, parseFloat(cs.borderTopRightRadius) || 0]);
         return true;
       });
+      previous.forEach(function (el) {
+        var p = piles.get(el);
+        if (p && p.layer && !targets.includes(el)) {
+          p.layer.remove();
+          p.layer = null;
+        }
+      });
     }
     function surfAt(r, p, i) { return baseAt(r, p, i * BIN) - p.h[i]; }
-    function trace(r, p) {
+    function trace(ctx, r, p) {
       var n = p.h.length, L = r.left, i, x;
       ctx.moveTo(L, surfAt(r, p, 0));
       for (i = 1; i < n - 1; i++) {
@@ -2598,12 +2609,40 @@
       }
       ctx.lineTo(L + (n - 1) * BIN, surfAt(r, p, n - 1));
     }
-    function drawPile(r, p) {
+    // Document coordinates stay constant during scrolling, including compositor-only frames.
+    function drawPile(rect, p, t) {
+      if (!p.layer) {
+        p.layer = document.createElement('canvas');
+        p.layer.className = 'season-pile';
+        p.layer.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(p.layer);
+      }
+      var layer = p.layer;
+      var x = rect.left + window.scrollX, y = rect.top + window.scrollY - 18;
+      if (x !== p.x || y !== p.y) {
+        layer.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+        p.x = x; p.y = y;
+      }
+      if (layer.hidden) layer.hidden = false;
+      var scale = Math.min(2, window.devicePixelRatio || 1);
+      var height = Math.ceil(24 + Math.max(p.rl, p.rr));
+      if (p.width !== rect.width || p.scale !== scale || p.height !== height) {
+        p.width = rect.width; p.scale = scale; p.height = height;
+        layer.width = Math.ceil(p.width * scale);
+        layer.height = Math.ceil(height * scale);
+        layer.style.width = p.width + 'px';
+        layer.style.height = height + 'px';
+      } else if (t - p.lastDraw < 80) return;
+      p.lastDraw = t;
+      var ctx = layer.getContext('2d');
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, p.width, height);
+      var r = { top: 18, left: 0, width: p.width };
       var peak = 0, n = p.h.length, i;
       for (i = 0; i < n; i++) if (p.h[i] > peak) peak = p.h[i];
       if (peak < 0.6) return;
       ctx.beginPath();
-      trace(r, p);
+      trace(ctx, r, p);
       for (i = n - 1; i >= 0; i--) ctx.lineTo(r.left + i * BIN, baseAt(r, p, i * BIN) + 1.5); // 바닥은 윗면 곡선을 따라
       ctx.closePath();
       var g = ctx.createLinearGradient(0, r.top - peak, 0, r.top + Math.max(p.rl, p.rr, 2));
@@ -2613,23 +2652,34 @@
       ctx.fillStyle = g; ctx.fill();
       ctx.restore();
     }
+    var previousScroll = window.scrollY;
     function tick(t) {
+      var delta = Math.abs(window.scrollY - previousScroll);
+      previousScroll = window.scrollY;
+      ctx.globalAlpha = delta > 12 ? 0.22 : Math.min(1, ctx.globalAlpha + 0.045);
       refresh(t || 0);
       ctx.clearRect(0, 0, w, h);
       var vis = [], i, j, k, r, p;
       for (i = 0; i < targets.length; i++) {
         var el = targets[i];
         r = el.getBoundingClientRect();
-        if (r.width < 24) continue;
+        var previous = piles.get(el);
+        if (!el.isConnected || r.width < 24 || r.top < -50 || r.top > h + 50) {
+          if (previous && previous.layer && !previous.layer.hidden) previous.layer.hidden = true;
+          continue;
+        }
         if (slider && el !== slider && slider.contains(el)) {
           var sr = slider.getBoundingClientRect();
-          if (r.left < sr.left - 1 || r.right > sr.right + 1) continue; // 넘겨진 슬라이드의 버튼
+          if (r.left < sr.left - 1 || r.right > sr.right + 1 || !el.closest('.site-hero-slide.active:not(.transitioning)')) {
+            if (previous && previous.layer && !previous.layer.hidden) previous.layer.hidden = true;
+            continue;
+          } // 넘겨진 슬라이드의 버튼
         }
         p = pileOf(el, r);
         if (Math.random() < r.width / 500) deposit(p, Math.random() * r.width, 0.22); // 고운 눈이 꾸준히 쌓임
-        if (r.bottom > -20 && r.top < h + 20) vis.push([r, p]);
+        vis.push([r, p]);
       }
-      for (k = 0; k < vis.length; k++) drawPile(vis[k][0], vis[k][1]);
+      for (k = 0; k < vis.length; k++) drawPile(vis[k][0], vis[k][1], t);
       for (i = 0; i < flakes.length; i++) {
         var f = flakes[i], landed = false;
         f.py = f.y; f.y += f.v; f.p += 0.01 * f.s; f.x += Math.sin(f.p) * 0.4;
