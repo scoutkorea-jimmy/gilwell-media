@@ -6,9 +6,9 @@
   'use strict';
 
   const GW = window.GW = {};
-  GW.APP_VERSION = '00.204.00';
+  GW.APP_VERSION = '00.205.00';
   GW.ADMIN_VERSION = '03.166.01';
-  GW.ASSET_VERSION = '20261212174330';
+  GW.ASSET_VERSION = '20261212181048';
   GW.PALETTE = {
     scoutingPurple: '#622599',
     canvasWhite: '#FFFFFF',
@@ -2516,6 +2516,8 @@
     var n = Math.max(3, Math.round(r.width / BIN) + 1), p = piles.get(el), i;
     if (!p) { // 요소마다 고유한 눈더미 모양(위상)을 정해 둔다
       p = { h: new Float32Array(n), ph: [Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28] };
+      // 버튼은 슬라이드 전환·호버 중에도 해당 버튼과 같은 좌표계를 쓴다.
+      p.button = el.matches(CARD_SEL) ? null : el;
       piles.set(el, p);
     }
     else if (p.h.length !== n) { // 폭이 바뀌면 높이를 늘이거나 줄여 옮긴다
@@ -2611,14 +2613,18 @@
     }
     // Document coordinates stay constant during scrolling, including compositor-only frames.
     function drawPile(rect, p, t) {
+      // 슬라이드가 다시 나타나면 캔버스가 새로 생성된다. 이전 크기·위치를
+      // 재사용하면 고해상도 화면에서 실제 버튼보다 두 배 넓게 그려질 수 있다.
       if (!p.layer) {
         p.layer = document.createElement('canvas');
         p.layer.className = 'season-pile';
         p.layer.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(p.layer);
+        p.x = p.y = p.width = p.lastDraw = null;
+        (p.button || document.body).appendChild(p.layer);
       }
       var layer = p.layer;
-      var x = rect.left + window.scrollX, y = rect.top + window.scrollY - 18;
+      var x = p.button ? -p.button.clientLeft : rect.left + window.scrollX;
+      var y = p.button ? -p.button.clientTop - 18 : rect.top + window.scrollY - 18;
       if (x !== p.x || y !== p.y) {
         layer.style.transform = 'translate(' + x + 'px,' + y + 'px)';
         p.x = x; p.y = y;

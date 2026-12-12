@@ -532,16 +532,15 @@
           grid.innerHTML = items.map(function (item) {
             var slug = item.slug || ('m-' + item.id);
             var href = '/memorabilia/' + GW.escapeHtml(slug);
-            var titleKo = GW.escapeHtml(item.title_ko || '');
-            var titleEn = GW.escapeHtml(uc(item.title_en || ''));
+            var names = GW.memorabiliaNames(item, uc);
             var thumb = item.primary_image_url
-              ? '<img src="' + GW.escapeHtml(item.primary_image_url) + '" alt="' + titleKo + '" loading="lazy" decoding="async">'
+              ? '<img src="' + GW.escapeHtml(item.primary_image_url) + '" alt="" loading="lazy" decoding="async">'
               : '<div class="home-memo-card-noimg" aria-hidden="true">이미지 없음</div>';
             return '<a class="home-memo-card" href="' + href + '">' +
                 '<div class="home-memo-card-thumb">' + thumb + '</div>' +
                 '<div class="home-memo-card-body">' +
-                  (titleEn ? '<div class="home-memo-card-title-en">' + titleEn + '</div>' : '') +
-                  (titleKo ? '<div class="home-memo-card-title-ko">' + titleKo + '</div>' : '') +
+                  '<div class="home-memo-card-title" lang="' + names.lang + '">' + GW.escapeHtml(names.main) + '</div>' +
+                  (names.sub ? '<div class="home-memo-card-subtitle" lang="' + names.subLang + '">' + GW.escapeHtml(names.sub) + '</div>' : '') +
                 '</div>' +
               '</a>';
           }).join('');

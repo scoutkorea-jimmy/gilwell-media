@@ -30,7 +30,7 @@ for (const viewport of [
   });
 }
 
-test('홈 카드 역할은 대표 surface와 tonal 목록으로 명확히 분리된다', async ({ page }) => {
+test('홈의 메인 카드와 최신 기사별 카드는 정렬과 색 위계를 유지한다', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   const lead = page.locator('.home-lead-card');
@@ -63,14 +63,27 @@ test('홈 카드 역할은 대표 surface와 tonal 목록으로 명확히 분리
 
   expect(result.lead.top).toBe(result.rail.top);
   expect(Math.abs(result.lead.bottom - result.rail.bottom)).toBeLessThanOrEqual(1);
-  expect(result.lead.borderTop).toBe('0px');
+  expect(result.lead.borderTop).toBe('1px');
   expect(result.lead.background).not.toBe('rgba(0, 0, 0, 0)');
   expect(result.rail.borderTop).toBe('0px');
-  expect(result.rail.background).not.toBe('rgba(0, 0, 0, 0)');
-  expect(result.rail.radius).not.toBe('0px');
-  expect(result.row.borderTop).toBe('0px');
-  expect(result.row.borderLeft).toBe('0px');
-  expect(result.row.borderBottom).toBe('0px');
+  expect(result.row.background).not.toBe(result.lead.background);
+  expect(result.row.background).not.toBe('rgba(0, 0, 0, 0)');
+  expect(result.row.radius).not.toBe('0px');
+  expect(result.row.borderTop).toBe('1px');
+  expect(result.row.borderLeft).toBe('1px');
+  expect(result.row.borderBottom).toBe('1px');
+  const labels = page.locator('.home-lead-labels');
+  const badge = labels.locator('.home-lead-kicker');
+  await expect(badge).toBeVisible();
+  const chip = await labels.locator('.category-tag').evaluate(el => {
+    const style = getComputedStyle(el);
+    return { height: style.height, radius: style.borderRadius, background: style.backgroundColor };
+  });
+  await expect(badge).toHaveCSS('height', chip.height);
+  await expect(badge).toHaveCSS('border-radius', chip.radius);
+  await expect(badge).not.toHaveCSS('background-color', chip.background);
+  await expect(badge).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(badge).toHaveCSS('font-weight', '700');
   const newsCards = page.locator('.home-2col .home-rail-card');
   for (const card of await newsCards.all()) await expect(card.locator('.mini-item').first()).toBeAttached();
   const edges = await newsCards.evaluateAll(cards => cards.map(card => card.getBoundingClientRect().bottom));
@@ -78,32 +91,29 @@ test('홈 카드 역할은 대표 surface와 tonal 목록으로 명확히 분리
   expect(Math.abs(edges[0] - edges[1])).toBeLessThanOrEqual(1);
 });
 
-for (const width of [390, 820, 900, 1440]) {
-  test(`홈 최신 기사 바로 아래에 RSS 행이 표시된다 (${width}px)`, async ({ page }) => {
+for (const width of [320, 390, 820, 900, 901, 1440]) {
+  test(`홈 최신 소식 수, 티커와 제목·본문·날짜 위계 (${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    const card = page.locator('.home-priority-latest .home-rail-card');
-    await expect(card.locator('#latest-list .mini-item-overlay').first()).toBeAttached();
-    await expect(card.getByRole('link', { name: 'RSS 구독' })).toBeVisible();
-    const lastStory = card.locator('#latest-list .mini-item').last();
-    await lastStory.scrollIntoViewIfNeeded();
-    await expect(lastStory).toHaveCSS('transform', 'none');
-    await expect(lastStory).toHaveCSS('opacity', '1');
-    await page.evaluate(() => document.fonts.ready);
-
-    const gaps = await card.evaluate((el) => {
-      const lastStory = el.querySelector('#latest-list .mini-item:last-child')!.getBoundingClientRect();
-      const actions = el.querySelector('.home-rail-actions')!.getBoundingClientRect();
-      const rss = el.querySelector('a[href="/rss.xml"]')!.getBoundingClientRect();
-      return {
-        '마지막 기사와 RSS 링크': rss.top - lastStory.bottom,
-        'RSS 행과 카드 하단': el.getBoundingClientRect().bottom - actions.bottom,
-      };
-    });
-    for (const [label, gap] of Object.entries(gaps)) {
-      expect(gap, label).toBeGreaterThanOrEqual(0);
-      expect(gap, label).toBeLessThanOrEqual(16);
+    const rail = page.locator('.home-priority-latest');
+    await expect(rail.locator('#latest-list .mini-item:visible')).toHaveCount(width > 900 ? 4 : 3);
+    await expect(rail.locator('a[href="/rss.xml"], a[href="/search"]')).toHaveCount(0);
+    await expect(rail.locator('.mini-item-link').first()).toHaveCSS('font-weight', '700');
+    await expect(rail.locator('.post-date').first()).toHaveCSS('font-weight', '300');
+    await expect(page.locator('.home-lead-card')).toBeVisible();
+    const excerpt = page.locator('.home-lead-excerpt');
+    if (await excerpt.count()) {
+      await expect(excerpt).toBeVisible();
+      await expect(excerpt).toHaveCSS('font-weight', '500');
     }
+    const typeSize = (selector: string) => page.locator(selector).first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    if (width > 900) {
+      expect(await typeSize('.ticker-inner')).toBeLessThan(await typeSize('.nav-link'));
+      await expect(page.locator('.masthead-search')).toHaveCSS('width', /.+px/);
+      const search = await page.locator('.masthead-search').boundingBox();
+      expect(search!.width).toBeCloseTo(Math.min(288, width * .24), 0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   });
 }
 
@@ -409,7 +419,15 @@ test('홈 섹션은 같은 축에 정렬되고 기사 본문은 넓은 화면에
       expect(box!.width, selector).toBe(frame!.width);
     }
     const paragraph = await page.locator('.post-page-body > p:not(.post-image-caption)').first().boundingBox();
-    expect(paragraph!.width).toBe(Math.min(pageWidth, 760));
+    expect(paragraph!.width).toBe(pageWidth);
+    const spacing = await page.locator('.post-page-body').evaluate(el => {
+      const previous = el.previousElementSibling!;
+      return el.getBoundingClientRect().top - previous.getBoundingClientRect().bottom;
+    });
+    expect(spacing).toBeCloseTo(Math.min(48, Math.max(32, width * .04)), 0);
+    const section = page.locator('.post-reader-meta a').first();
+    await expect(section).toHaveCSS('text-decoration-line', 'none');
+    await expect(section).toHaveCSS('border-top-width', '1px');
     expect(Math.abs(2 * paragraph!.x + paragraph!.width - width)).toBeLessThanOrEqual(1);
     for (const selector of ['.post-page-cover-frame', '.post-page-cover', '.post-content-gallery']) {
       const media = await page.locator(selector).boundingBox();

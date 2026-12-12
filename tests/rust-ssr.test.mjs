@@ -242,7 +242,7 @@ test('Rust home SSR selects lead fallback, preload and popular fallback',async()
     const response=await queryRust({env:f.env,request:{url:'https://synthetic.invalid/'}},'home-ssr-minis',{sections,categoryLabels,leadCandidates:candidates});
     assert.equal(response.status,200);
     const output=await response.json();
-    assert.equal(output.latest,renderMiniList(posts.slice(0,3),nav,{}));
+    assert.equal(output.latest,renderMiniList(posts.slice(0,4),nav,{}));
     assert.equal(output.popular,renderMiniList(posts.slice(0,4),nav,{}));
     assert.equal(output.picks,renderMiniList(posts.slice(2,6),nav,{}));
     assert.equal(output.lead,renderHomeLeadStory(posts[2],nav));

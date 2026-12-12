@@ -296,7 +296,7 @@ export async function renderHomeParts(env, navLabels, data, run = queryRust) {
     const html = (rows,options={}) => renderMiniList(rows,navLabels,options).toWellFormed();
     return {
       lead:renderHomeLeadStory(post,navLabels).toWellFormed(),
-      latest:html(latest.slice(0,3)),popular:html((popular.length ? popular : latest).slice(0,4)),picks:html(picks.slice(0,4)),
+      latest:html(latest.slice(0,4)),popular:html((popular.length ? popular : latest).slice(0,4)),picks:html(picks.slice(0,4)),
       korea:html(korea.slice(0,4),{hideCategoryChip:true}),apr:html(apr.slice(0,4),{hideCategoryChip:true}),
       wosm:html(wosm.slice(0,4),{hideCategoryChip:true}),people:html(people.slice(0,4),{hideCategoryChip:true}),
       heroPreloadUrl:post && post.image_url && !post.image_is_placeholder ? String(post.image_url) : '',

@@ -93,6 +93,21 @@
     }
   };
   GW.lang = GW.readStoredLang() || 'ko';
+  // 홈, 도감 목록, 상세의 제목 순서와 단일 언어 대체를 함께 관리한다.
+  GW.memorabiliaNames = function (item, formatCountry) {
+    var ko = (item.title_ko || '').trim();
+    var en = (item.title_en || '').trim();
+    var englishFirst = en && (!ko || GW.lang === 'en');
+    var english = en ? formatCountry(en) : '';
+    var both = ko && en && ko !== en && ko !== english;
+    return {
+      main: englishFirst ? english : ko,
+      lang: englishFirst ? 'en' : 'ko',
+      sub: both ? (englishFirst ? ko : english) : '',
+      subLang: englishFirst ? 'ko' : 'en'
+    };
+  };
+
   GW.LOCKED_TRANSLATION_KEYS = {
     'nav.contributors': true,
     'nav.home': true,

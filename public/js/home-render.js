@@ -116,7 +116,7 @@
       popularPosts: popularPosts,
       picksPosts: picksPosts,
       columns: data.columns || {},
-      latestRail: latestPosts.slice(0, 3),
+      latestRail: latestPosts.slice(0, 4),
       popularRail: issues.popular ? [] : (popularPosts.length ? popularPosts : latestPosts).slice(0, 4),
       picksRail: picksPosts.slice(0, 4)
     };

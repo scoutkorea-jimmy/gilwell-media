@@ -382,16 +382,15 @@
       <span class="lang-ko" lang="ko">총 ${total}건${q ? ` · "${qSafe}" 검색` : ''}</span>
     </span>`;
     grid.innerHTML = items.map((it) => {
-      const titleEn = uppercaseCountriesIn(it.title_en || it.title_ko || '');
-      const titleKo = (it.title_en && it.title_ko && it.title_en !== it.title_ko) ? it.title_ko : '';
+      const names = GW.memorabiliaNames(it, uppercaseCountriesIn);
       const thumb = it.primary_image_url
         ? `<div class="memo-card-thumb"><img src="${escapeHtml(it.primary_image_url)}" alt="" loading="lazy"/></div>`
         : `<div class="memo-card-thumb empty">⬚</div>`;
       return `<a class="memo-card" href="/memorabilia/${escapeHtml(it.slug)}">
         ${thumb}
         <div class="memo-card-body">
-          <div class="memo-card-title">${escapeHtml(titleEn)}</div>
-          ${titleKo ? `<div class="memo-card-title-ko">${escapeHtml(titleKo)}</div>` : ''}
+          <div class="memo-card-title" lang="${names.lang}">${escapeHtml(names.main)}</div>
+          ${names.sub ? `<div class="memo-card-subtitle" lang="${names.subLang}">${escapeHtml(names.sub)}</div>` : ''}
           ${Number(it.view_count || 0) > 0 ? `<div class="memo-card-views" aria-label="조회수">조회 ${Number(it.view_count)}</div>` : ''}
         </div>
       </a>`;
@@ -471,8 +470,7 @@
 
   function renderDetail(item) {
     // 영문 제목 내 국가명만 대문자 (Korea → KOREA). 한글 제목은 변형 없음.
-    const titleEn = uppercaseCountriesIn(item.title_en || '');
-    const titleKo = item.title_ko || '';
+    const names = GW.memorabiliaNames(item, uppercaseCountriesIn);
     const primary = (item.images || []).find((i) => i.is_primary) || (item.images || [])[0];
     const others = (item.images || []).filter((i) => i !== primary);
 
@@ -549,7 +547,7 @@
       ? `<section class="memo-related-items">` +
           `<h3 class="memo-related-heading"><span class="memo-related-heading-ko">관련 기념품</span><span class="memo-related-heading-en">Related Memorabilia</span></h3>` +
           `<div class="memo-related-grid">${item.related_memorabilia.map((r) => {
-            const rtitle = r.title_ko || r.title_en || '';
+            const rtitle = GW.memorabiliaNames(r, uppercaseCountriesIn).main;
             const href = r.slug ? `/memorabilia/${encodeURIComponent(r.slug)}` : '/memorabilia';
             const subParts = [];
             if (r.country_label_ko) subParts.push(escapeHtml(r.country_label_ko));
@@ -579,7 +577,7 @@
       ${primary ? `
         <div class="memo-detail-gallery">
           <div class="memo-primary-img" id="memo-detail-primary">
-            <img src="${escapeHtml(primary.url)}" alt="${escapeHtml(titleEn || titleKo)}"/>
+            <img src="${escapeHtml(primary.url)}" alt="${escapeHtml(names.main)}"/>
           </div>
           <div class="memo-image-credit" id="memo-detail-credit"${primary.credit ? '' : ' hidden'}>${primary.credit ? escapeHtml(primary.credit) : ''}</div>
           ${others.length ? `<div class="memo-thumb-row">
@@ -588,8 +586,8 @@
           </div>` : ''}
         </div>
       ` : ''}
-      <h1 class="memo-detail-title" lang="en">${escapeHtml(titleEn)}</h1>
-      ${titleKo && titleKo !== titleEn ? `<div class="memo-detail-title-ko" lang="ko">${escapeHtml(titleKo)}</div>` : ''}
+      <h1 class="memo-detail-title" lang="${names.lang}">${escapeHtml(names.main)}</h1>
+      ${names.sub ? `<div class="memo-detail-subtitle" lang="${names.subLang}">${escapeHtml(names.sub)}</div>` : ''}
       <div class="memo-detail-actions">
         <div class="memo-detail-views" aria-label="조회수">조회 <span data-role="view-count">${Number(item.view_count || 0)}</span></div>
         <button type="button" class="memo-btn memo-btn-outline memo-btn-sm memo-detail-share-btn" id="memo-detail-share-btn">

@@ -291,8 +291,7 @@ pub async fn home_minis(req: &mut Request) -> Result<Response> {
     }
     for (key, rows) in &mut input.sections {
         let limit = match key.as_str() {
-            "latest" => Some(3),
-            "popular" | "picks" | "korea" | "apr" | "wosm" | "people" => Some(4),
+            "latest" | "popular" | "picks" | "korea" | "apr" | "wosm" | "people" => Some(4),
             _ => None,
         };
         if let Some(limit) = limit {
